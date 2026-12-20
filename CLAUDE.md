@@ -8,12 +8,13 @@ project steps; read it before design or implementation work.
 
 | Component | Language | Role |
 |---|---|---|
-| Chrome extension | TypeScript | Logs the user in, receives their policy, checks every domain access with the local application, blocks what is not allowed |
+| Chrome extension | TypeScript | Logs the user in, receives their policy, checks every domain with the local application, blocks what is not allowed |
 | Local application | C++ | Stateless check: receives a policy and a domain in each request, answers `BLOCKED` or `ALLOWED` |
 | Mock web server | Python | Checks username and password, returns that user's policy |
 
 Flow: extension -> web server (login, get policy), then
-extension -> local application (policy + domain -> verdict) on every access.
+extension -> local application (policy + domain -> verdict) the first time each
+domain is used in a session. See D3 in `docs/decisions.md`.
 
 ## Rules
 
@@ -23,6 +24,7 @@ extension -> local application (policy + domain -> verdict) on every access.
 - The web server keeps no sessions. It is a mock, so keep it minimal.
 - The local application is the only place that decides a verdict. Do not
   duplicate the matching logic in the extension.
+- The extension treats the policy as opaque data and never looks inside it.
 
 ## Design decisions
 
@@ -34,6 +36,8 @@ extension -> local application (policy + domain -> verdict) on every access.
   summary table in the same commit as any change that follows from it.
 - Add an entry when a new design question comes up. Supersede old decisions
   instead of deleting them.
+- Keep `docs/limitations.md` current when a decision or change adds or removes a
+  known limitation.
 
 ## Working here
 

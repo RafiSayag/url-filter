@@ -1,0 +1,31 @@
+# Known Limitations
+
+What the product does not do, or does imperfectly, by design. The reasons are in
+[decisions.md](decisions.md). These come from the design and have not yet been
+confirmed by testing.
+
+## Not covered by the filter
+
+- **Other programs.** Only web requests made by pages in Chrome are filtered, not
+  other applications or Chrome's own background traffic.
+- **WebRTC.** Direct audio, video and data connections bypass the extension's rules.
+- **Incognito windows**, unless the user enables the extension there.
+- **A user who disables or removes the extension.** Preventing that needs a
+  browser managed by the organization.
+- **Anything finer than a domain.** Paths and query strings are not considered.
+
+## Effects of checking a domain on first use (D3)
+
+- The first visit to a domain in a session is slightly delayed by the "checking" page.
+- A page that uses new domains is briefly incomplete, then reloads by itself.
+- If the automatic reload limit is reached, the user must reload the page.
+- Submitting a form to a domain that has not been checked yet loses the form data.
+- A verdict is reused until logout or a policy change. The application is not
+  asked again for every request.
+- Chrome allows up to 5000 session rules, which limits how many approved domains
+  can be remembered.
+
+## Effects of checking every domain (D4)
+
+- An allowed site can look broken until the other domains it depends on, such as
+  CDNs, are added to the policy.

@@ -13,8 +13,8 @@ decision.
 |---|---|---|---|
 | [D1](#d1-extension-to-application-transport) | Extension to application transport | Decided | Native messaging only, replaceable transport |
 | [D2](#d2-where-the-application-runs) | Where the application runs | Decided | Windows, portable code |
-| [D3](#d3-how-the-extension-blocks-traffic) | How the extension blocks traffic | Open | Block-all rule plus a "checking" page |
-| [D4](#d4-content-loaded-from-other-domains) | Content loaded from other domains | Open | Check every domain |
+| [D3](#d3-how-the-extension-blocks-traffic) | How the extension blocks traffic | Decided, prototype pending | Block-all rule, ask on first use, reload |
+| [D4](#d4-content-loaded-from-other-domains) | Content loaded from other domains | Decided | Check every domain |
 | [D5](#d5-meaning-of--in-patterns) | Meaning of `*` in patterns | Open | Subdomains only |
 | [D6](#d6-failure-behaviour) | Failure behaviour | Open | Block everything except login |
 | [D7](#d7-policy-format) | Policy format | Open | JSON allow list |
@@ -72,7 +72,7 @@ platform is a requirement on [D8](#d8-build-and-test-tools).
 
 ## D3. How the extension blocks traffic
 
-**Status:** Open. Needs a small prototype before it is final.
+**Status:** Decided, subject to a prototype of the block, ask and reload cycle
 
 **Constraint:** current Chrome extensions (Manifest V3) cannot pause a request
 while they wait for the application. The `webRequestBlocking` permission is
@@ -95,9 +95,40 @@ reserved for extensions installed by an organization's policy, and even then
 - "Verify every domain access" becomes "verify each domain the first time it is
   accessed in a session".
 
+**Decision (2026-12-20):** A. All web requests made by pages are checked, not only
+the main URL:
+
+1. One rule blocks everything. Opening a page on a new domain shows the
+   "checking" page while the application is asked.
+2. If the domain is `ALLOWED`, an allow rule is added and the page loads.
+   Content from new domains is blocked, and the extension collects those domains.
+3. The application is asked about each of them, and allow rules are added.
+4. When the answers are in, the page reloads if at least one new domain was
+   allowed. Denied domains stay blocked and are listed in the extension's popup.
+5. This can repeat, because approved content may request further domains.
+
+Safeguards:
+
+- Limit automatic reloads per page visit (proposed: three).
+- Reload automatically only during the initial page load. After that, offer a
+  "Reload" button, so that a half-filled form is not lost.
+
+The extension treats the policy as opaque data: it passes the policy from the web
+server to the application and never looks inside.
+
+**Rejected**
+
+- B: bypasses the application.
+- C: the extension can contact the application, but the answer arrives after
+  Chrome needed the verdict.
+- Checking the policy's exact domains at login, to avoid first-use delays: ties
+  the extension to the policy's structure.
+
+Known gaps are listed in [limitations.md](limitations.md).
+
 ## D4. Content loaded from other domains
 
-**Status:** Open
+**Status:** Decided
 
 An allowed page often loads scripts and images from other domains, such as CDNs.
 
@@ -108,6 +139,9 @@ An allowed page often loads scripts and images from other domains, such as CDNs.
 
 **Recommendation:** A. The extension should show which domains were blocked on
 the current page, so that a policy is easy to correct.
+
+**Decision (2026-12-20):** A, check every domain, using the cycle in
+[D3](#d3-how-the-extension-blocks-traffic).
 
 ## D5. Meaning of `*` in patterns
 
@@ -147,7 +181,7 @@ in", "application not running") instead of a plain "blocked".
 
 | Option | For | Against |
 |---|---|---|
-| A. JSON allow list | Fits all three languages; can be extended through the version field | Needs a JSON library in C++ |
+| A. JSON allow list | Easy to produce in Python and extend through the version field; the extension only passes it on (D3) | Needs a JSON library in C++ |
 | B. Plain text, one pattern per line | Trivial to parse | No room for metadata or versioning |
 | C. JSON with allow and deny lists | Can express exceptions | Needs precedence rules; not required by the README |
 
