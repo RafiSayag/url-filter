@@ -69,5 +69,9 @@ results are data files in `tests/cases/`.
   `python3 tests/native_client.py dist/linux/url-filter`
 - Run the web server: `.venv/bin/python server/web_server.py`. Demo users are in
   `server/README.md`.
+- Extension: see `extension/README.md`. Logic that does not need Chrome stays free of the
+  `chrome` API, so that Node can test it.
+- Browser tests need Windows Python and Chrome:
+  `python -m pytest extension/browser-tests --extension dist/extension`
 - GitHub Actions runs the container build on every push, then the tests against the
-  Windows executable.
+  Windows executable and the browser tests.

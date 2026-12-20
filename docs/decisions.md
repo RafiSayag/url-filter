@@ -349,7 +349,9 @@ major code changes.
 
 - Logic worth unit testing, such as when to reload and when to clear approved
   domains, is kept in functions that do not call Chrome directly.
-- Behaviour in real Chrome follows a written manual checklist at first.
+- Behaviour in real Chrome is tested by Python scripts that control a Chrome with a
+  temporary profile, here and in GitHub Actions. This replaced the manual checklist
+  planned at first, because the prototype's script turned out to work well.
 
 ### Layout and installation
 
@@ -491,7 +493,7 @@ How to build the packages without relying on locally installed tools.
 
 **GitHub Actions** runs on every push: a Linux job runs the `Containerfile` and
 saves the archives, then a Windows job runs the same tests against the Windows
-executable, which a Linux container cannot do. Archives are published as a GitHub
+executable and the browser tests, which a Linux container cannot do. Archives are published as a GitHub
 Release when the owner chooses to make a version.
 
 **Not now:** storing the container image in GitHub's registry. Anyone can recreate

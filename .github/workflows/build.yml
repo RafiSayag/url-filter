@@ -21,7 +21,7 @@ jobs:
           path: dist
           if-no-files-found: error
 
-  # A Linux container cannot run the Windows executable
+  # What a Linux container cannot do: run the Windows executable, and Chrome on Windows
   test-windows:
     needs: build
     runs-on: windows-2025
@@ -39,3 +39,4 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r tests/requirements.txt
       - run: python -m pytest -q tests server/tests --app dist/windows/url-filter.exe
+      - run: python -m pytest -q extension/browser-tests --extension dist/extension

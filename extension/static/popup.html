@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>URL Filter</title>
+    <link rel="stylesheet" href="popup.css">
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <h1>URL Filter</h1>
+    <form id="login" hidden>
+      <label>Username <input id="username" autocomplete="username" required autofocus></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+      <button>Log in</button>
+    </form>
+    <section id="account" hidden>
+      <p>Logged in as <strong id="user"></strong></p>
+      <button id="refresh" type="button">Refresh Policy</button>
+      <button id="logout" type="button">Log out</button>
+    </section>
+    <p id="message" role="status"></p>
+  </body>
+</html>

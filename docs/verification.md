@@ -102,7 +102,8 @@ the application tests use the same files, so a difference between the two fails.
 Unit tests cover the decisions that do not need Chrome: state changes, when to
 reload, when to clear approvals, and discarding late answers.
 
-Behaviour in Chrome follows this list, based on the D3 prototype:
+Behaviour in Chrome is tested in `extension/browser-tests/`, with the real web server and
+application. The list, based on the D3 prototype:
 
 | Situation | Expected |
 |---|---|

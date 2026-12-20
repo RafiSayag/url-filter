@@ -31,9 +31,18 @@ COPY tests/ tests/
 RUN /venv/bin/python -m pytest -q tests server/tests --junitxml=/test-report.xml \
       --app build/linux/url-filter --app build/sanitize/url-filter
 
+# Chrome extension. The tests come before the build, so that a failure stops it.
+FROM docker.io/library/node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS extension
+WORKDIR /src/extension
+COPY extension/package.json extension/package-lock.json ./
+RUN npm ci --no-fund --no-audit
+COPY extension/ .
+RUN npm run check && npm test && npm run build
+
 # Builders skip stages that the last one does not use. Copying the report makes the
 # tests run, and makes a failing test stop the build.
 FROM scratch AS package
 COPY --from=app-test /test-report.xml /
 COPY --from=app /src/build/linux/url-filter /linux/
 COPY --from=app /src/build/windows/url-filter.exe /windows/
+COPY --from=extension /src/build/extension /extension

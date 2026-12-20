@@ -286,6 +286,18 @@ stateDiagram-v2
     POLICY_ERROR --> LOGGED_OUT: logout, expiry or INVALID_TOKEN
 ```
 
+A `LOGGED_OUT` status can carry a reason for the user:
+
+| Reason | When |
+|---|---|
+| `INVALID_CREDENTIALS` | Login refused |
+| `SERVER_UNREACHABLE` | No answer within 10 seconds during login |
+| `SERVER_ERROR` | An answer that does not follow section 5 during login |
+| `EXPIRED` | The token's lifetime is over |
+| `REJECTED` | `INVALID_TOKEN` during a refresh |
+
+A logout during a login or refresh wins: the late answer is discarded.
+
 All approvals are cleared when the state leaves `ACTIVE` and when a new policy is
 received. Closing Chrome ends the login.
 
