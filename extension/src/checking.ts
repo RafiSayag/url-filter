@@ -14,7 +14,9 @@ const HINTS: Partial<Record<keyof typeof TITLES, string>> = {
   NOT_LOGGED_IN: "Use the URL Filter button in the browser's toolbar.",
 };
 
-function show(title: string, detail = ""): void {
+/** The look is a colour, defined in checking.css. */
+function show(look: "login" | "blocked" | "problem", title: string, detail = ""): void {
+  document.body.dataset["look"] = look;
   document.title = title;
   document.getElementById("title")!.textContent = title;
   document.getElementById("detail")!.textContent = detail;
@@ -43,11 +45,12 @@ async function check(url: URL): Promise<void> {
     again = false;
     const answer: Answer | Failure = await chrome.runtime.sendMessage({ type: "check", url: url.href } satisfies Request);
     if ("failure" in answer) {
-      show(TITLES.CHECK_FAILED, answer.failure);
+      show("problem", TITLES.CHECK_FAILED, answer.failure);
     } else if ("cause" in answer) {
-      show(TITLES[answer.cause], "message" in answer ? answer.message : HINTS[answer.cause]);
+      const look = answer.cause === "NOT_LOGGED_IN" ? "login" : "problem";
+      show(look, TITLES[answer.cause], "message" in answer ? answer.message : HINTS[answer.cause]);
     } else if (answer.verdict === "BLOCKED") {
-      show("Blocked by policy");
+      show("blocked", "Blocked by policy");
     } else {
       location.replace(url);
       return; // and ignore changes from now on
@@ -64,5 +67,5 @@ if (target) {
   });
   void check(target);
 } else {
-  show("Not a web address");
+  show("problem", "Not a web address");
 }

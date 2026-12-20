@@ -3,30 +3,36 @@
   <head>
     <meta charset="utf-8">
     <title>URL Filter</title>
+    <link rel="stylesheet" href="common.css">
     <link rel="stylesheet" href="popup.css">
     <script type="module" src="popup.js"></script>
   </head>
   <body>
-    <h1>URL Filter</h1>
+    <header>
+      <img src="icons/icon.svg" alt="" width="28" height="28">
+      <h1>URL Filter</h1>
+    </header>
     <form id="login" hidden>
       <label>Username <input id="username" autocomplete="username" required autofocus></label>
       <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
-      <button>Log in</button>
+      <button class="primary">Log in</button>
     </form>
     <section id="account" hidden>
       <p>Logged in as <strong id="user"></strong></p>
-      <button id="refresh" type="button">Refresh Policy</button>
-      <button id="logout" type="button">Log out</button>
+      <div class="buttons">
+        <button id="refresh" type="button">Refresh Policy</button>
+        <button id="logout" type="button">Log out</button>
+      </div>
     </section>
     <p id="progress" hidden>Logging in...</p>
     <p id="message" role="status"></p>
     <p id="problem" role="alert"></p>
     <section id="reload-section" hidden>
       <p>Parts of this page were approved after it loaded.</p>
-      <button id="reload" type="button">Reload</button>
+      <button id="reload" class="primary" type="button">Reload</button>
     </section>
     <section id="blocked-section" hidden>
-      <p>Blocked on this page:</p>
+      <h2>Blocked on this page</h2>
       <ul id="blocked"></ul>
     </section>
     <footer id="version"></footer>

@@ -3,12 +3,20 @@
   <head>
     <meta charset="utf-8">
     <title>Checking...</title>
+    <link rel="icon" href="icons/icon-32.png">
+    <link rel="stylesheet" href="common.css">
     <link rel="stylesheet" href="checking.css">
     <script type="module" src="checking.js"></script>
   </head>
-  <body>
-    <h1 id="title" role="status">Checking...</h1>
-    <p id="host"></p>
-    <p id="detail"></p>
+  <body data-look="checking">
+    <main>
+      <svg viewBox="0 0 128 128" width="72" height="72" aria-hidden="true">
+        <path class="shield" d="M64 4 116 22v42c0 30-22 51-52 60C34 115 12 94 12 64V22z"/>
+        <path class="funnel" d="M36 42h56L72 67v27l-16-9V67z"/>
+      </svg>
+      <h1 id="title" role="status">Checking...</h1>
+      <p id="host"></p>
+      <p id="detail"></p>
+    </main>
   </body>
 </html>

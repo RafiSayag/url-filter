@@ -59,12 +59,18 @@ function show(reply: Reply): void {
   element("problem").textContent = problemOf(reply);
 }
 
+/** An error is shown in red. */
+function say(text: string, isError = false): void {
+  element("message").textContent = text;
+  element("message").classList.toggle("error", isError);
+}
+
 /** Undefined if something unexpected went wrong. The user is then told. */
 async function send(request: Request): Promise<Reply | undefined> {
   const reply: Reply | Failure = await chrome.runtime.sendMessage(request);
   if ("failure" in reply) {
     if (request.type !== "status") await send({ type: "status" }); // show what is true now
-    element("message").textContent = `Something went wrong: ${reply.failure}`;
+    say(`Something went wrong: ${reply.failure}`, true);
     return undefined;
   }
   show(reply);
@@ -75,17 +81,16 @@ async function send(request: Request): Promise<Reply | undefined> {
 function showResult(reply: Reply | undefined): void {
   if (!reply) return;
   const { status, refresh } = reply;
-  let text = "";
-  if (status.state === "LOGGED_OUT" && status.reason) text = REASONS[status.reason];
-  else if (refresh) text = REFRESH_RESULTS[refresh];
-  element("message").textContent = text;
+  if (status.state === "LOGGED_OUT" && status.reason) say(REASONS[status.reason], status.reason !== "EXPIRED");
+  else if (refresh) say(REFRESH_RESULTS[refresh], refresh === "FAILED");
+  else say("");
 }
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault(); // the form checks that both fields are filled in
   const request: Request = { type: "login", username: username.value, password: password.value };
   password.value = "";
-  element("message").textContent = "";
+  say("");
   showResult(await send(request));
 });
 

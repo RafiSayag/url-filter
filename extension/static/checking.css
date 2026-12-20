@@ -1,3 +1,22 @@
-:root { color-scheme: light dark; }
-body { max-width: 36em; margin: 20vh auto; padding: 0 16px; font: 18px/1.4 system-ui, sans-serif; text-align: center; }
-p { overflow-wrap: anywhere; }
+body {
+  --look: var(--accent);
+  display: grid; place-items: center; box-sizing: border-box; min-height: 100vh; margin: 0; padding: 24px;
+  background: var(--background); font-size: 17px; line-height: 1.45; text-align: center;
+}
+body[data-look="blocked"] { --look: var(--error); }
+body[data-look="problem"] { --look: var(--problem); }
+main {
+  box-sizing: border-box; width: 100%; max-width: 34em; padding: 40px 32px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+}
+.shield { fill: var(--look); }
+.funnel { fill: var(--surface); stroke: var(--surface); stroke-width: 6; stroke-linejoin: round; }
+h1 { margin: 16px 0 8px; font-size: 26px; font-weight: 600; line-height: 1.25; }
+p { margin: 8px 0 0; }
+#host { font-weight: 600; }
+#detail { color: var(--muted); }
+#host:empty, #detail:empty { display: none; }
+
+/* Most checks take a few milliseconds. Show nothing at first, so that the page does not flash. */
+body[data-look="checking"] main { animation: appear 0.15s 0.3s both; }
+@keyframes appear { from { opacity: 0; } }

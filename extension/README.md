@@ -47,7 +47,11 @@ that page.
 | `messages.ts` | Types of the messages between the popup and the background |
 | `popup.ts` | The window behind the extension's button |
 
-`static/` has the files that are copied as they are. The `key` in the manifest is a public
+`static/` has the files that are copied as they are. `common.css` has the colours of all pages,
+for light and dark. The PNG icons are drawn from `icons/icon.svg`; after changing it, export
+them again in the same sizes.
+
+The `key` in the manifest is a public
 key that gives the extension the same ID on every computer. The private key was not kept;
 it would only be needed to package the extension outside the Chrome Web Store.
 

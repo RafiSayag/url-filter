@@ -34,6 +34,7 @@ def test_login_and_logout(logged_in):
 def test_wrong_password(popup):
     popup.login("student", "wrong")
     popup.expect("login", "Login failed: wrong username or password.")
+    assert popup.page.eval("document.getElementById('message').className") == "error"
 
 
 def test_empty_fields_are_not_sent(popup):

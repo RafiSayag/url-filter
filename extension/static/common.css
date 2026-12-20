@@ -1,0 +1,31 @@
+/* Colours and basics of all pages */
+:root {
+  color-scheme: light dark;
+  --background: #f4f6f9;
+  --surface: #fff;
+  --text: #1b2430;
+  --muted: #5b6675;
+  --border: #d3dae3;
+  --accent: #1d5fc4;
+  --on-accent: #fff;
+  --error: #b3261e;
+  --problem: #8a5200;
+  --problem-surface: #fff3df;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #14181f;
+    --surface: #1e242d;
+    --text: #e6eaf0;
+    --muted: #a0abba;
+    --border: #3a4452;
+    --accent: #8ab4f8;
+    --on-accent: #10203a;
+    --error: #ff9d94;
+    --problem: #ffc46b;
+    --problem-surface: #3a2c12;
+  }
+}
+body { color: var(--text); font-family: system-ui, sans-serif; }
+p, li { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
