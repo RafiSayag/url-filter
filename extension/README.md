@@ -14,16 +14,17 @@ Without containers, with Node.js 24, in this folder: `npm ci`, then `npm run che
 ## Try it
 
 1. Start the [web server](../server/README.md).
-2. Install the application and the extension, in PowerShell:
+2. Extract `dist/url-filter-windows.zip` to a Windows folder, not a WSL one, and in the extracted
+   folder, run:
 
    ```
-   powershell -ExecutionPolicy Bypass -File "<project folder>\dist\windows\install.ps1"
+   powershell -ExecutionPolicy Bypass -File install.ps1
    ```
 
 3. In `chrome://extensions` or `edge://extensions`, turn on Developer mode, choose "Load unpacked" and select
-   the folder that the script names. After installing a new version, press the reload
-   button there. To install while logged in, log out first: a running application cannot
-   be replaced.
+   the folder that the script names. For a new version, log out, because a
+   running application cannot be replaced. Then extract it over the old one and press the reload
+   button there.
 4. Click the extension's button and log in as one of the demo users.
 
 **From step 3 on, this Chrome profile can't open any website until you log in.** Use a separate

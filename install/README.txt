@@ -4,9 +4,10 @@ URL Filter
 Blocks all web traffic in Chrome or Edge until you log in, and then every domain that your policy
 does not allow.
 
-1. Install the files:
+1. Put this folder where it can stay: the browser runs the application from here. On Windows, use
+   a folder on this computer, not a network folder. Then, in this folder:
 
-     Windows, in PowerShell, in this folder:
+     Windows, in PowerShell:
        powershell -ExecutionPolicy Bypass -File install.ps1
 
      Linux:
@@ -21,11 +22,12 @@ does not allow.
 No website opens in this browser profile until you log in. Logging in needs your
 organization's web server. For a demonstration, run the one in the project's "server" folder.
 
-To update, log out, run the script of the new version, and press the reload button of URL
-Filter on the extensions page.
+To update, log out, replace the files in this folder with the new ones, and press the reload
+button of URL Filter on the extensions page. If you move the folder, run the script again and
+load the extension from the new place.
 
-To uninstall, run the script with -Uninstall (Windows) or --uninstall (Linux), and remove
-the extension on the extensions page.
+To uninstall, run the script with -Uninstall (Windows) or --uninstall (Linux), remove the
+extension on the extensions page, and delete this folder.
 
 URL Filter has the MIT licence. The "licences" folder has it, and the licences of the libraries
 in the application.

@@ -92,13 +92,12 @@ def test_addresses_that_cannot_be_checked(logged_in, url):
 
 def test_install_again_and_uninstall(installation):
     installation.install()
-    assert installation.executable.exists()
     registered = installation.registered()
     assert None not in registered
     installation.uninstall()
     try:
         assert installation.registered() == [None] * len(registered)
-        assert list(installation.target.iterdir()) == []
+        assert installation.executable.exists()  # the files are the user's to delete
     finally:
         installation.install()
     assert installation.registered() == registered

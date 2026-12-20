@@ -10,6 +10,8 @@ the D3 prototype say so.
   other applications or Chrome's own background traffic.
 - **Other browsers.** The filter protects only the browser it is installed in. It has
   been tested in Chrome and Edge. The install scripts do not register the application for others.
+- **A moved or deleted installation folder.** The browser runs the application from where it was
+  unpacked. Without it, everything new stays blocked.
 - **Other Chrome profiles.** The extension must be installed in each profile.
 - **Pages that are already open.** After a logout or a policy change they stay
   visible; only their new requests are affected.

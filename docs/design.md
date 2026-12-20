@@ -7,13 +7,13 @@
 ```mermaid
 flowchart LR
     subgraph Computer["User's computer"]
-        subgraph Chrome
+        subgraph Chrome["Chrome or Edge"]
             UI["Popup and checking page"] <--> BG["Extension background"]
             BG --> Rules["Chrome's rule table"]
         end
         BG <-->|"native messaging: policy + domain, verdict"| App["Application (C++)"]
     end
-    BG <-->|"HTTP: login, policy"| Server["Web server (Python)"]
+    BG <-->|"HTTP: login, policy"| Server["Web server (Python),<br>a mock on localhost"]
 ```
 
 | Part | Knows | Does not know |
@@ -426,14 +426,13 @@ variables are only a copy of this data.
 ## 7. Installation
 
 The scripts in `install/` install for the current user, without administrator rights.
-They copy the files and register the application. The user then loads the extension
-from its folder in `chrome://extensions` or `edge://extensions`. Everything that this document says
+They register the application in the folder where the archive was unpacked, and copy nothing, so that
+folder must stay in place. The user then loads the extension from it in `chrome://extensions` or `edge://extensions`. Everything that this document says
 about Chrome also applies to Edge (D12).
 
 | Item | Windows | Linux |
 |---|---|---|
 | Script | `install.ps1`, `-Uninstall` to remove | `install.sh`, `--uninstall` to remove |
-| Folder, with `application` and `extension` in it | `%USERPROFILE%\url-filter` | `~/.local/share/url-filter` |
 | Application manifest | Next to the executable | `~/.config/<browser>/NativeMessagingHosts/`, for `google-chrome` and `microsoft-edge` |
 | Path in the manifest | Relative to the manifest | Absolute, as Chrome requires there |
 | Registration | Registry key `HKCU\Software\<browser>\NativeMessagingHosts\com.url_filter.app`, for `Google\Chrome` and `Microsoft\Edge` | The manifest's location |

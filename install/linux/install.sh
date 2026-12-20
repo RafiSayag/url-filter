@@ -1,46 +1,36 @@
 #!/bin/sh
-# Installs the URL filter for the current user, or updates it. With --uninstall, removes it.
+# Tells Chrome and Edge, for the current user, that the filtering application is in this
+# folder. With --uninstall, undoes it. Copies nothing.
 set -eu
 
-source=$(cd "$(dirname "$0")" && pwd)
-target=$HOME/.local/share/url-filter
+folder=$(cd "$(dirname "$0")" && pwd)
 
-# Prints the files in which Chrome and Edge look for the application
-manifests() {
-    for browser in google-chrome microsoft-edge; do
-        echo "$HOME/.config/$browser/NativeMessagingHosts/com.url_filter.app.json"
-    done
-}
-
-# Removes only what this script installs
-rm -rf "$target/application" "$target/extension"
-
-if [ "${1:-}" = --uninstall ]; then
-    manifests | while read -r manifest; do rm -f "$manifest"; done
-    echo "Uninstalled. Remove the extension in chrome://extensions or edge://extensions."
-    exit 0
-fi
-
-mkdir -p "$target/application"
-install -m 755 "$source/url-filter" "$target/application/url-filter"
-cp -r "$source/extension" "$target/extension"
-
-# For both browsers, also if one is not installed: it may be later. On Linux, the path must
-# be absolute.
-manifests | while read -r manifest; do
-    mkdir -p "$(dirname "$manifest")"
-    cat > "$manifest" <<JSON
+# For both browsers, also if one is not installed: it may be later
+for browser in google-chrome microsoft-edge; do
+    hosts=$HOME/.config/$browser/NativeMessagingHosts
+    if [ "${1:-}" = --uninstall ]; then
+        rm -f "$hosts/com.url_filter.app.json"
+        continue
+    fi
+    mkdir -p "$hosts"
+    # On Linux, the path must be absolute
+    cat > "$hosts/com.url_filter.app.json" <<JSON
 {
   "name": "com.url_filter.app",
   "description": "URL filtering application",
-  "path": "$target/application/url-filter",
+  "path": "$folder/url-filter",
   "type": "stdio",
   "allowed_origins": ["chrome-extension://dnnlnagmhdjbhcloacbiabhlgnnleppd/"]
 }
 JSON
 done
 
-echo "Installed in $target"
+if [ "${1:-}" = --uninstall ]; then
+    echo "Uninstalled. Remove the extension in chrome://extensions or edge://extensions, then delete this folder."
+    exit 0
+fi
+
+echo "Installed. Keep this folder where it is."
 echo 'In chrome://extensions or edge://extensions, turn on Developer mode, choose "Load unpacked" and select:'
-echo "    $target/extension"
+echo "    $folder/extension"
 echo "If the extension is already loaded from there, press its reload button instead."

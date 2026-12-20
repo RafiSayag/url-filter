@@ -383,8 +383,13 @@ docs/        design documents
 
 - A public key in the extension's manifest keeps its ID the same on every
   computer, because the application's manifest must name that ID.
-- An install script copies the extension and the executable to a Windows folder
-  and adds the registry key, so Chrome does not run files from the WSL network path.
+- The user unpacks the archive where it can stay. An install script registers the application
+  in that folder, and copies nothing.
+
+**Changed on 2026-12-20:** at first, the script copied the files to a fixed folder, so that Chrome
+does not run them from the WSL network path. That matters only during development. For users it
+added a second copy in a place that they did not choose, and unpacking the archive in that same
+place would have deleted the new files.
 
 ## D9. Login and policy API
 

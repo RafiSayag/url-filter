@@ -103,7 +103,7 @@ def chrome(request, server, site, installation):
 
 
 class WindowsInstallation:
-    """The product, installed by its own script from the archive, in a temporary home folder.
+    """The product, installed by its own script where the archive was unpacked, in a temporary folder.
 
     The browser finds the application through the registry, which is shared with the user's
     own installation. Its values are put back at the end.
@@ -116,15 +116,13 @@ class WindowsInstallation:
     def __init__(self, package, home, browser):
         with zipfile.ZipFile(package / "url-filter-windows.zip") as archive:
             archive.extractall(home / "download")
-        self.script = home / "download" / "url-filter" / "install.ps1"
-        self.home = home
-        self.target = home / "url-filter"
-        self.executable = self.target / "application" / "url-filter.exe"
+        self.target = home / "download" / "url-filter"
+        self.executable = self.target / "url-filter.exe"
 
     def install(self, *args):
         subprocess.run(
-            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.script), *args],
-            env={**os.environ, "USERPROFILE": str(self.home)}, check=True, stdin=subprocess.DEVNULL)
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+             str(self.target / "install.ps1"), *args], check=True, stdin=subprocess.DEVNULL)
 
     def uninstall(self):
         self.install("-Uninstall")
@@ -166,16 +164,16 @@ class LinuxInstallation:
     def __init__(self, package, home, browser):
         with tarfile.open(package / "url-filter-linux.tar.gz") as archive:
             archive.extractall(home / "download", filter="data")
-        self.script = home / "download" / "url-filter" / "install.sh"
         self.home = home
-        self.target = home / ".local/share/url-filter"
-        self.executable = self.target / "application" / "url-filter"
+        self.target = home / "download" / "url-filter"
+        self.executable = self.target / "url-filter"
         folders = {name: home / ".config" / folder / "NativeMessagingHosts" for name, folder in self.FOLDERS.items()}
         self.native_hosts = folders[browser]
         self.manifests = [folder / "com.url_filter.app.json" for folder in folders.values()]
 
     def install(self, *args):
-        subprocess.run(["sh", str(self.script), *args], env={**os.environ, "HOME": str(self.home)}, check=True)
+        subprocess.run(["sh", str(self.target / "install.sh"), *args],
+                       env={**os.environ, "HOME": str(self.home)}, check=True)
 
     def uninstall(self):
         self.install("--uninstall")

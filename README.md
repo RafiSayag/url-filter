@@ -49,8 +49,8 @@ separate profile to keep your normal one working.
    .venv/bin/python server/web_server.py
    ```
 
-3. Extract `dist/url-filter-windows.zip` or `dist/url-filter-linux.tar.gz`, and follow the
-   `README.txt` inside.
+3. Extract `dist/url-filter-windows.zip` or `dist/url-filter-linux.tar.gz` to a folder where it can
+   stay, and follow the `README.txt` inside. If you built in WSL, extract it to a Windows folder.
 4. Log in as one of the [demo users](server/README.md#demo-users). As `student`,
    `wikipedia.org` opens and `example.org` is blocked.
 
