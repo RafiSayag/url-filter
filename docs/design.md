@@ -58,7 +58,7 @@ The options and the full reasoning are in [decisions.md](decisions.md).
 | [D4](decisions.md#d4-content-loaded-from-other-domains) | Content loaded from other domains | Check every domain, not only the visited site | Otherwise domains that the policy blocks would still receive traffic |
 | [D5](decisions.md#d5-domain-and-subdomain-matching) | Domain and subdomain matching | A plain domain plus an optional regex for its subdomains | A faulty regex can only affect names under its own domain |
 | [D6](decisions.md#d6-failure-behaviour) | Failure behaviour | Fail closed, and show the actual cause | Closing the application must not bypass the filter |
-| [D7](decisions.md#d7-policy-format) | Policy format | JSON with either an allow or a deny list, strictly validated | Supports both styles without precedence rules; a typo cannot widen access |
+| [D7](decisions.md#d7-policy-format) | Policy format | JSON with either an allow or a deny list, strictly validated | Supports both styles without precedence rules; a mistyped field cannot widen access |
 | [D8](decisions.md#d8-build-and-test-tools) | Build and test tools | CMake, GCC and MinGW-w64; Flask, PyJWT and pytest; `tsc` and Node's test runner | As few tools as each part needs |
 | [D9](decisions.md#d9-login-and-policy-api) | Login and policy API | Login returns a JWT, which then fetches the policy | The server keeps no sessions, and a refresh does not need the password |
 | [D10](decisions.md#d10-users-and-roles) | Users and roles | Each user has either a role or a custom policy | Policies are managed per group, with room for exceptions |
