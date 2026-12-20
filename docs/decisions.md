@@ -21,6 +21,7 @@ decision.
 | [D8](#d8-build-and-test-tools) | Build and test tools | Decided | C++: CMake, GCC, MinGW-w64. Python: Flask, PyJWT, pytest. TypeScript: `tsc`, Node's test runner |
 | [D9](#d9-login-and-policy-api) | Login and policy API | Decided | Login returns a JWT, which then fetches the policy |
 | [D10](#d10-users-and-roles) | Users and roles | Decided | Each user has either a role or a custom policy |
+| [D11](#d11-reproducible-builds) | Reproducible builds | Decided | One multi-stage `Containerfile`, also run by GitHub Actions |
 
 ## D1. Extension to application transport
 
@@ -436,6 +437,49 @@ the application receive an ordinary policy.
 and permissions, and the web server is not the focus.
 
 **Left for later:** option C.
+
+## D11. Reproducible builds
+
+**Status:** Decided
+
+How to build the packages without relying on locally installed tools.
+
+| Option | For | Against |
+|---|---|---|
+| A. Local tools only | Nothing to set up for containers | Results depend on each computer |
+| B. One container image with all tools | Simple | Slow to change; one base for everything |
+| C. One `Containerfile` with several stages | One command; each part has a fitting base; only changed parts are rebuilt | Slightly more to learn |
+| D. Separate container files | Parts are independent | Needs a script to order them and pass files between them |
+
+**Recommendation:** C.
+
+**Decision (2026-12-20):** C, usable with Podman or Docker.
+
+| Stage | Based on | Does |
+|---|---|---|
+| `app` | Ubuntu 24.04 | Builds the Linux, Windows and sanitizer executables |
+| `app-test` | The `app` stage plus Python | Tests the Linux executables and the web server |
+| `extension` | Official Node.js image | Compiles the extension and tests its logic |
+| `package` | Empty image | Collects one archive for Windows and one for Linux in `dist/` |
+
+- The container runs the ordinary `cmake` and `npm` commands, which also work
+  without it.
+- Base images and libraries have pinned versions.
+- Executables are linked statically where possible.
+- `package` must use something from `app-test`, such as its test report. Builders
+  skip unused stages, so the tests would otherwise never run.
+- Containers are for building only. Chrome and the application run on the real
+  machine.
+
+**GitHub Actions** runs on every push: a Linux job runs the `Containerfile` and
+saves the archives, then a Windows job runs the same tests against the Windows
+executable, which a Linux container cannot do. Archives are published as a GitHub
+Release when the owner chooses to make a version.
+
+**Not now:** storing the container image in GitHub's registry. Anyone can recreate
+it, and users need the archives. Reconsider if builds are slow.
+
+**When:** together with the first C++ code, then extended with each component.
 
 ## Template
 
