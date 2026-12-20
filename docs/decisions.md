@@ -280,6 +280,7 @@ Validation is strict. A lenient parser would read the typo `subdomain` as "no
 | Case | Result |
 |---|---|
 | Unknown field | Invalid policy |
+| Repeated field, such as two `allow` lists | Invalid policy |
 | Missing or unsupported `version` | Invalid policy |
 | Both `allow` and `deny`, or neither | Invalid policy |
 | `domain` empty, or containing a scheme, path, port or `*` | Invalid policy |
@@ -391,6 +392,7 @@ would be fetched by an API call once authenticated.
 - `GET /policy` takes the JWT and returns that user's policy, with a checksum of
   it in the `ETag` header.
 - The server stores no sessions; it checks the token's signature and expiry.
+- The server runs on the user's computer, and its address is fixed in the extension.
 - The token lifetime is 8 hours, configurable on the server.
 - The extension has a "Refresh Policy" button. It sends the stored checksum back in
   the `If-None-Match` header, so the server can tell whether the policy changed:

@@ -110,11 +110,12 @@ not be read. Programs use `code` and `detail`; `message` is for people.
 | `code` | `detail` | When |
 |---|---|---|
 | `INVALID_REQUEST` | `BAD_JSON` | Not valid JSON, including an empty message |
-| | `BAD_FIELD` | Missing, unknown or wrongly typed request field |
+| | `BAD_FIELD` | Missing, unknown, repeated or wrongly typed request field |
 | `INVALID_DOMAIN` | `BAD_NAME` | `domain` is not a valid host name |
 | `INVALID_POLICY` | `UNSUPPORTED_VERSION` | `version` missing or not `1` |
 | | `LIST_COUNT` | Both `allow` and `deny`, or neither |
 | | `UNKNOWN_FIELD` | Unexpected field in the policy or an entry |
+| | `REPEATED_FIELD` | The same field twice in the policy or an entry |
 | | `BAD_FIELD` | Wrong type, or an entry without `domain` |
 | | `BAD_DOMAIN` | An entry's `domain` is not a plain domain name |
 | | `BAD_REGEX` | An entry's `subdomains` is not a valid regex |
@@ -166,7 +167,7 @@ so they give `INVALID_DOMAIN` and stay blocked in both modes.
 
 ## 4. Web server interface
 
-JSON over HTTP at `http://localhost:8080`. Errors have the form
+JSON over HTTP at the fixed address `http://localhost:8080`. Errors have the form
 `{ "error": "CODE" }`.
 
 ### `POST /login`
@@ -331,6 +332,6 @@ Choices made while writing this document that were not discussed before:
    also limits the effect of a very slow regex.
 4. IPv6 addresses are always blocked. IPv4 addresses are compared like names, so a
    deny list does not stop a blocked site from being opened by its IPv4 address.
-5. The web server address is fixed to `http://localhost:8080`.
-6. A repeated field name in a policy, such as two `allow` lists, is not detected
-   by default in `nlohmann/json`: the last one is used. Rejecting it needs extra code.
+5. A repeated field, such as two `allow` lists, is an error, in line with the strict
+   validation in D7. `nlohmann/json` silently keeps the last one by default, so the
+   application must check for this itself.
