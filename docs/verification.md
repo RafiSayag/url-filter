@@ -92,7 +92,10 @@ the application tests use the same files, so a difference between the two fails.
 | Policy | By role; custom; each demo user gets the expected policy |
 | Refresh | Same `ETag` gives 304; changed policy or role gives 200 with a new `ETag` |
 | Startup | Unknown role; user with both or neither of `role` and `policy`; repeated field in the users file |
+| Changes while running | New policy or role is used; a faulty file is reported and ignored |
 | Storage | Passwords are stored only as hashes |
+| `add_user.py` | Role; own policy; faulty policy, unknown role, existing user and unusable password are refused |
+| Demo users | Their policies give the expected verdicts in the application |
 
 ## 6. Extension
 

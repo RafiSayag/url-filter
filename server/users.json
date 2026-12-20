@@ -1,0 +1,81 @@
+{
+  "roles": {
+    "student": {
+      "version": 1,
+      "allow": [
+        {
+          "domain": "example.com"
+        },
+        {
+          "domain": "wikipedia.org"
+        },
+        {
+          "domain": "wikimedia.org"
+        }
+      ]
+    },
+    "employee": {
+      "version": 1,
+      "deny": [
+        {
+          "domain": "example.org"
+        },
+        {
+          "domain": "youtube.com"
+        },
+        {
+          "domain": "example.com",
+          "subdomains": "ads|tracker[0-9]*"
+        }
+      ]
+    },
+    "admin": {
+      "version": 1,
+      "deny": []
+    }
+  },
+  "users": {
+    "student": {
+      "password_hash": "scrypt:32768:8:1$2uL3WheKkDoarVY7$fad19864ee86c7d372ef66e51e085eb74bad187d1b5a4845beea538a63b9b530ff9578aa17fa869686068b38f60a82181bf51053392bba0e5276528d6d0cdbad",
+      "role": "student"
+    },
+    "employee": {
+      "password_hash": "scrypt:32768:8:1$3PKbPeOvIHQjAbV8$d85e7617831c4a6f76af2aea3279201e6c5f8f1f37b13b31451e93a23ec022c58fcca239d8cec82795d03482ecb9d36e9df8e3b6e9f3cd7561803c43e9732040",
+      "role": "employee"
+    },
+    "admin": {
+      "password_hash": "scrypt:32768:8:1$wCFBWuMBXVj3muXs$92411649108a66275ccc629d1c25a3df1304842ac13eb93c0724a8170a724027a76f6111d5fa39564bcfea9eb84cdeeab6947f46cc976fae186b6320a01eb45a",
+      "role": "admin"
+    },
+    "custom": {
+      "password_hash": "scrypt:32768:8:1$fk7RMyjEhgXOn6si$b5b2b141c98a2ea3727354f98a6f2181650c1a808b127848c4d8a132b0fe55e3ced86aaef2ebd9c40a293dfce74a3a8a61176967e579a0bd6ffd45c5c8e276ad",
+      "policy": {
+        "version": 1,
+        "allow": [
+          {
+            "domain": "github.com",
+            "subdomains": "(www|gist)?"
+          },
+          {
+            "domain": "githubassets.com"
+          },
+          {
+            "domain": "githubusercontent.com"
+          }
+        ]
+      }
+    },
+    "broken": {
+      "password_hash": "scrypt:32768:8:1$XHjmFytPNPak8SbI$cef08ebcd2592d3a5ac59f2791b9bc08c46173721f5c38d488f7ec5ae4c0cba3c75917894c75c15d09929720c434cfb4088ad34ba37cd503d32716e298dfe5ed",
+      "policy": {
+        "version": 1,
+        "allow": [
+          {
+            "domain": "example.com",
+            "subdomains": "("
+          }
+        ]
+      }
+    }
+  }
+}

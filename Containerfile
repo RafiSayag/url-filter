@@ -15,17 +15,20 @@ RUN for preset in linux sanitize windows; do \
       cmake --preset $preset && cmake --build --preset $preset --parallel || exit 1; \
     done
 
-# Tests of the Linux executables and the policy schema
+# Tests of the Linux executables, the policy schema and the web server
 FROM app AS app-test
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3-venv \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
+COPY server/requirements.txt server/
 COPY tests/requirements.txt tests/
 RUN python3 -m venv /venv && /venv/bin/pip install --no-cache-dir -r tests/requirements.txt
 COPY docs/policy.schema.json docs/
+COPY pytest.ini .
+COPY server/ server/
 COPY tests/ tests/
-RUN /venv/bin/python -m pytest -q tests --junitxml=/test-report.xml \
+RUN /venv/bin/python -m pytest -q tests server/tests --junitxml=/test-report.xml \
       --app build/linux/url-filter --app build/sanitize/url-filter
 
 # Builders skip stages that the last one does not use. Copying the report makes the

@@ -439,7 +439,8 @@ the application receive an ordinary policy.
 ```
 
 - Each user has exactly one of `role` or `policy`. The server checks this and that
-  every role exists at startup, and refuses to start with a clear message.
+  every role exists at startup, and refuses to start with a clear message. It picks up
+  later changes to the file, because restarting it could end all logins.
 - The server does not validate the policies when it runs; the application does (D7).
 - The JWT identifies only the user. The role is looked up on every policy request,
   so a role change takes effect at the next refresh.
@@ -474,7 +475,7 @@ How to build the packages without relying on locally installed tools.
 | Stage | Based on | Does |
 |---|---|---|
 | `app` | Ubuntu 24.04 | Builds the Linux, Windows and sanitizer executables |
-| `app-test` | The `app` stage plus Python | Tests the Linux executables and the web server |
+| `app-test` | The `app` stage plus Python | Tests the Linux executables, the schema and the web server |
 | `extension` | Official Node.js image | Compiles the extension and tests its logic |
 | `package` | Empty image | Collects one archive for Windows and one for Linux in `dist/` |
 

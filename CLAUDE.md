@@ -64,8 +64,10 @@ results are data files in `tests/cases/`.
 - Without containers, in `app/`: `cmake --preset linux && cmake --build --preset linux`.
   Other presets: `sanitize`, `windows`.
 - Tests without containers: `python3 -m venv .venv && .venv/bin/pip install -r tests/requirements.txt`,
-  then `.venv/bin/python -m pytest tests --app build/linux/url-filter`.
+  then `.venv/bin/python -m pytest tests server/tests --app build/linux/url-filter`.
 - Try the application by hand, one JSON request per line:
   `python3 tests/native_client.py dist/linux/url-filter`
+- Run the web server: `.venv/bin/python server/web_server.py`. Demo users are in
+  `server/README.md`.
 - GitHub Actions runs the container build on every push, then the tests against the
   Windows executable.

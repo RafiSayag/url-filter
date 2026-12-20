@@ -206,7 +206,7 @@ JSON over HTTP at the fixed address `http://localhost:8080`. Errors have the for
 | Status | Body | When |
 |---|---|---|
 | 200 | `{ "token": "<JWT>", "expires_in": 28800 }` | Credentials are correct. `expires_in` is in seconds |
-| 400 | `BAD_REQUEST` | Body is not the expected JSON |
+| 400 | `BAD_REQUEST` | Body is not the expected JSON, or the content type is not `application/json` |
 | 401 | `INVALID_CREDENTIALS` | Unknown user or wrong password; the two are not distinguished |
 
 The JWT is signed with HS256 and contains `sub` (username), `iat` and `exp`. The
@@ -222,6 +222,19 @@ Request headers: `Authorization: Bearer <JWT>`, and on a refresh
 | 200 | The policy, with its checksum in the `ETag` header | First request, or the policy has changed |
 | 304 | None | The policy still has the given checksum |
 | 401 | `INVALID_TOKEN` | Token missing, invalid or expired, or the user no longer exists |
+
+### Users file
+
+`server/users.json` holds the roles and users (D10). The server checks it at startup and
+refuses to start if it is faulty. Changes are picked up while the server runs, so a new
+policy or role takes effect at the next refresh. A faulty change is reported, and the
+previous content stays in use.
+
+### Other
+
+Other errors, such as an unknown address, also have the form above. The server sends no
+CORS headers, so web pages cannot read its replies; the extension can, because it has
+permission for the address.
 
 There is no logout endpoint: the server keeps no sessions, so the extension just
 discards the token.
