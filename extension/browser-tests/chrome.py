@@ -38,6 +38,28 @@ class Page:
             raise RuntimeError(reply["exceptionDetails"])
         return reply["result"].get("value")
 
+    def value(self, code):
+        """Like eval(), but None while the page is being replaced by another."""
+        try:
+            return self.eval(code)
+        except RuntimeError:
+            return None
+
+    def go(self, url):
+        """Like typing an address. Does not wait for the page."""
+        self.chrome.call("Page.navigate", {"url": url, "transitionType": "typed"}, self.session)
+
+    def wait_until(self, code, what=None, timeout=15):
+        try:
+            return wait_for(lambda: self.value(code), what or code, timeout)
+        except TimeoutError as error:
+            state = self.value("[location.href, document.title, window.ok, window.failed]")
+            raise TimeoutError(f"{error}; the page is {state}") from None
+
+    def wait_for_title(self, title):
+        self.wait_until(f"document.title === {json.dumps(title)} && document.readyState === 'complete'",
+                        f"title '{title}'")
+
     def close(self):
         self.chrome.call("Target.closeTarget", {"targetId": self.target})
 
@@ -83,11 +105,17 @@ class Chrome:
         """Returns the extension's ID."""
         return self.call("Extensions.loadUnpacked", {"path": str(path)})["id"]
 
-    def open(self, url):
-        page = Page(self, self.call("Target.createTarget", {"url": url})["targetId"])
-        wait_for(lambda: page.eval("document.readyState") == "complete" and page.eval("location.href") != "about:blank",
-                 f"{url} to load")
+    def open(self, url, background=False):
+        """In a new tab. In the background, the current tab stays the active one."""
+        page = Page(self, self.call("Target.createTarget", {"url": url, "background": background})["targetId"])
+        page.wait_until("document.readyState === 'complete' && location.href !== 'about:blank'", f"{url} to load")
         return page
+
+    def restart_background(self, extension_id):
+        """Stops the extension's background. The next event starts it again, often at once."""
+        old = self.background(extension_id)
+        self.call("Target.closeTarget", {"targetId": old})
+        wait_for(lambda: self.background(extension_id) != old, "the background to stop")
 
     def background(self, extension_id):
         """The DevTools target of the extension's background. None while it is stopped."""

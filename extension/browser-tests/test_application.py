@@ -78,8 +78,7 @@ def test_application_not_installed(popup, installation):
 
 def test_restart_of_the_background(chrome, extension_id, logged_in, installation):
     logged_in.check("https://example.com/")
-    chrome.call("Target.closeTarget", {"targetId": chrome.background(extension_id)})
-    wait_for(lambda: chrome.background(extension_id) is None, "the background to stop")
+    chrome.restart_background(extension_id)
     assert Popup(chrome, extension_id).check("https://example.com/") == ALLOWED
     wait_for(lambda: len(installation.processes()) == 1, "only the new application to be left")
 

@@ -6,8 +6,8 @@ from chrome import wait_for
 class Popup:
     """The extension's popup, opened in a tab."""
 
-    def __init__(self, chrome, extension_id):
-        self.page = chrome.open(f"chrome-extension://{extension_id}/popup.html")
+    def __init__(self, chrome, extension_id, background=False):
+        self.page = chrome.open(f"chrome-extension://{extension_id}/popup.html", background)
         wait_for(lambda: self.view() != "none", "the popup to show the status")
 
     def view(self):
@@ -25,6 +25,14 @@ class Popup:
             document.getElementById('password').value = {json.dumps(password)};
             document.getElementById('login').requestSubmit();
         }})()""")
+
+    def blocked(self):
+        """The domains listed as blocked on the page in the active tab."""
+        return self.page.eval("""document.getElementById('blocked-section').hidden ? []
+            : [...document.querySelectorAll('#blocked li')].map((item) => item.textContent)""")
+
+    def offers_reload(self):
+        return self.page.eval("!document.getElementById('reload-section').hidden")
 
     def click(self, id):
         self.page.eval(f"document.getElementById('{id}').click()")

@@ -1,6 +1,7 @@
 // The window behind the extension's button. Shows the status and sends requests.
 
 import type { Changed, LogoutReason, RefreshResult, Reply, Request } from "./messages.ts";
+import type { Visit } from "./visits.ts";
 
 const REASONS: Record<LogoutReason, string> = {
   INVALID_CREDENTIALS: "Login failed: wrong username or password.",
@@ -34,6 +35,17 @@ function problemOf({ status, application }: Reply): string {
     return "Filtering application not running. New sites are blocked.";
   }
   return "";
+}
+
+function showVisit(visit: Visit | undefined): void {
+  element("reload-section").hidden = !visit?.needsReload;
+  element("blocked-section").hidden = !visit?.blocked.length;
+  const items = (visit?.blocked ?? []).map(({ domain, reason }) => {
+    const item = document.createElement("li");
+    item.textContent = reason === undefined ? domain : `${domain} (${reason})`;
+    return item;
+  });
+  element("blocked").replaceChildren(...items);
 }
 
 function show(reply: Reply): void {
@@ -79,9 +91,16 @@ chrome.runtime.onMessage.addListener((message: Changed) => {
   if (message.type === "changed") void update();
 });
 
+const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+element("reload").addEventListener("click", async () => {
+  if (tab?.id !== undefined) await chrome.tabs.reload(tab.id);
+});
+
 /** Shows the current status. A login can also end without the user, such as when it expires. */
 async function update(): Promise<void> {
-  const reply = await send({ type: "status" });
+  const reply = await send({ type: "status", ...(tab?.id !== undefined && { tabId: tab.id }) });
+  showVisit(reply.visit);
   if (reply.status.state === "LOGGED_OUT") showResult(reply);
 }
 

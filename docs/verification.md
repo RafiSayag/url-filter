@@ -125,7 +125,19 @@ application. The list, based on the D3 prototype:
 | Logout, and token expiry | Everything blocked again, in every open tab and window |
 | Domain approved in one tab | Opens in another tab without a new check |
 | Chrome stops and restarts the background code | Login, approvals and reload counts are kept |
-| Chrome closed and reopened | Logged out; everything blocked from the first request |
+| Address with a username, such as `http://approved.test@other.test/` | Judged by the real host |
+| Back button, or a site's service worker, after logout | "Please log in" |
+| Page that is the result of a form | Never reloaded automatically |
+| The web server's address, opened by the user or by a page | Filtered like any other |
+
+### Manual check
+
+Chrome removes an extension that a test has installed when it starts again, so this needs an
+installation through `chrome://extensions`:
+
+| Steps | Expected | Result |
+|---|---|---|
+| Log in, open an allowed site, close all Chrome windows, start Chrome again with that site as the first page | Logged out; "Please log in" instead of the site | Not checked yet |
 
 ## 7. Not verified
 

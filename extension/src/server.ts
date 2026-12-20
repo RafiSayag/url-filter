@@ -1,6 +1,6 @@
 // Talks to the web server. The interface is in docs/design.md, section 5.
 
-const SERVER = "http://localhost:8080";
+export const SERVER = "http://localhost:8080";
 const TIMEOUT_MS = 10_000;
 
 export type LoginResult =

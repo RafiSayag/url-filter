@@ -1,7 +1,7 @@
 # Chrome extension
 
-So far: login, policy, logout, expiry and the connection to the application. **It does
-not filter anything yet.** The blocking comes next.
+Blocks all web traffic until the user logs in, and then every domain that the user's policy
+does not allow. [design.md](../docs/design.md), section 6, describes how.
 
 ## Build
 
@@ -25,6 +25,10 @@ Without containers, with Node.js 24, in this folder: `npm ci`, then `npm run che
    be replaced.
 4. Click the extension's button and log in as one of the demo users.
 
+**From step 3 on, this Chrome profile can't open any website until you log in.** Use a separate
+profile to keep your normal one working. To stop filtering, turn the extension off in
+`chrome://extensions`.
+
 ## Code
 
 | File in `src/` | Role |
@@ -32,7 +36,10 @@ Without containers, with Node.js 24, in this folder: `npm ci`, then `npm run che
 | `background.ts` | Entry point: connects the parts to Chrome |
 | `session.ts` | Login, refresh, logout and expiry. Does not use Chrome directly |
 | `application.ts` | The connection to the application: requests, timeout, reconnecting |
-| `filter.ts` | Answers whether a domain is allowed, from the session and the application |
+| `filter.ts` | Answers whether an address is allowed, and approves it in Chrome |
+| `rules.ts` | Chrome's filtering rules, and the list of approved domains |
+| `visits.ts` | Per tab: blocked domains, and when to reload |
+| `checking.ts` | The page shown in place of an address that is not approved |
 | `server.ts` | The two requests to the web server |
 | `messages.ts` | Types of the messages between the popup and the background |
 | `popup.ts` | The window behind the extension's button |

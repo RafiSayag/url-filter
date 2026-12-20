@@ -77,8 +77,7 @@ def test_expiry(chrome, extension_id, popup, server):
 
 
 def test_login_survives_a_restart_of_the_background(chrome, extension_id, logged_in):
-    chrome.call("Target.closeTarget", {"targetId": chrome.background(extension_id)})
-    wait_for(lambda: chrome.background(extension_id) is None, "the background to stop")
+    chrome.restart_background(extension_id)
     popup = Popup(chrome, extension_id)
     popup.expect("account", "")
     assert popup.text("user") == "student"

@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from chrome import Chrome, wait_for
 from popup import Popup
+from site_server import Site
 
 SERVER_DIR = Path(__file__).parent.parent.parent / "server"
 
@@ -58,6 +59,14 @@ class WebServer:
         change(data)
         self.users_file.write_text(json.dumps(data))
 
+    def set_policy(self, **lists):
+        """Gives the user 'student' a policy of their own."""
+        def change(data):
+            student = data["users"]["student"]
+            student.pop("role", None)
+            student["policy"] = {"version": 1, **lists}
+        self.change_users(change)
+
 
 @pytest.fixture
 def server(tmp_path):
@@ -68,8 +77,17 @@ def server(tmp_path):
 
 
 @pytest.fixture
-def chrome(server):
-    chrome = Chrome(f"--host-resolver-rules=MAP localhost:8080 127.0.0.1:{server.port}")
+def site():
+    site = Site()
+    yield site
+    site.close()
+
+
+@pytest.fixture
+def chrome(server, site):
+    chrome = Chrome(
+        f"--host-resolver-rules=MAP localhost:8080 127.0.0.1:{server.port}, MAP *.test 127.0.0.1",
+        f"--unsafely-treat-insecure-origin-as-secure={site.url('worker.test', '')}")  # for its service worker
     yield chrome
     chrome.close()
 

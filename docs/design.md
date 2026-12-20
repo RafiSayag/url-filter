@@ -335,6 +335,7 @@ The order in which rules are added does not matter.
 
 | Priority | Rule | Applies to | Kind | Exists |
 |---|---|---|---|---|
+| 4 | Redirect page visits to the checking page, and block everything else, if the address has a username (`http://user@host/`) | All requests | Dynamic, static | Always |
 | 3 | Allow the web server's address | Requests made by the extension itself | Dynamic | Always |
 | 3 | Allow one exact scheme and host | All requests | Session | Per approved domain, until cleared |
 | 2 | Redirect to the checking page | Page visits (`http`, `https`) | Dynamic | Always |
@@ -350,12 +351,22 @@ The order in which rules are added does not matter.
 Approval adds the rules for `http` and `https`, or for `ws` and `wss`, depending on
 the request. `requestDomains` is not used, because it also matches subdomains.
 
+The rule with priority 4 exists because Chrome matches rules against the address as text. Without it,
+`http://approved.com@other.com/` would match the rule of `approved.com`. The checking
+page removes the username before it goes on.
+
+Chrome can also show a page without a request that a rule could stop: from memory with the
+Back button, or from the site's service worker. So whenever a tab shows a page whose domain is
+not approved, the background sends the tab to the checking page.
+
 ### Checking a page visit
 
-1. The redirect rule sends the tab to the checking page, with the original address after `#`.
+1. The redirect rule sends the tab to the checking page, with the original address after `?`. Chrome
+   adds the part after `#` by itself.
 2. The checking page asks the background to check that address.
 3. `ALLOWED`: the tab continues to the original address. Otherwise the page shows
-   the cause:
+   the cause. It checks again by itself after a login, a new policy, or when the
+   application is back:
 
 | Cause | Text |
 |---|---|
@@ -368,12 +379,16 @@ the request. `requestDomains` is not used, because it also matches subdomains.
 ### Checking page content
 
 1. Chrome reports a request that was blocked. The background checks its domain.
-2. `BLOCKED` domains are added to the tab's list, which the popup shows.
-3. If any domain was newly `ALLOWED`, the page reloads once the page has finished
+2. `BLOCKED` domains are added to the page's list, which the popup shows. So are domains
+   that could not be checked, with the reason.
+3. If any domain was approved only after its request was blocked, the page reloads once the page has finished
    loading, or 10 seconds have passed, and no answer has arrived for 400 ms.
 4. Instead of reloading, the extension offers a "Reload" button when the visit
-   already had three automatic reloads, or when the page finished loading more than
-   3 seconds ago.
+   already had three automatic reloads, when the page finished loading more than
+   3 seconds ago, or when the page is the result of a form, which a reload would send again.
+
+A request to a domain that was already approved can still be blocked by another extension,
+such as an ad blocker. That does not cause a reload.
 
 A visit begins when the user navigates. Automatic reloads, redirects and passing
 through the checking page continue the same visit.
@@ -383,7 +398,8 @@ through the checking page continue the same visit.
 | Data | Where | Cleared |
 |---|---|---|
 | Token, expiry, policy, ETag, username | `chrome.storage.session` (memory) | Logout, expiry, Chrome closing |
-| Reload count and blocked list per tab | `chrome.storage.session` | New visit, tab closing |
+| Reload count per tab | `chrome.storage.session` | New visit, tab closing |
+| Blocked list per tab | `chrome.storage.session` | New page, tab closing |
 | Approved domains | The session rules themselves | Logout, expiry, new policy, Chrome closing |
 | Password | Never stored | |
 
