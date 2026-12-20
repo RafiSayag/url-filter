@@ -65,11 +65,10 @@ jobs:
           --app dist/${{ matrix.system }}/${{ matrix.exe }}
       - name: Test in Chrome
         run: python -m pytest -q extension/browser-tests --package dist
+      - name: Repair Edge's sandbox  # GitHub's image lacks these permissions, so Edge would not start
+        if: matrix.system == 'linux'
+        run: |
+          sudo chown root:root /opt/microsoft/msedge/msedge-sandbox
+          sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
       - name: Test in Edge
         run: python -m pytest -q extension/browser-tests --package dist --browser edge
-      - name: Show the failure  # temporary
-        if: failure() && matrix.system == 'linux'
-        run: |
-          ls -l /opt/microsoft/msedge/msedge; /opt/microsoft/msedge/msedge --version || true
-          python -m pytest -x -q --tb=short extension/browser-tests --package dist --browser edge > out.txt 2>&1 || true
-          (ls -l /opt/microsoft/msedge/msedge; /opt/microsoft/msedge/msedge --version; tail -c 3000 out.txt) 2>&1 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'
