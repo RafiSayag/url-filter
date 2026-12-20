@@ -108,7 +108,8 @@ Behaviour in Chrome follows this list, based on the D3 prototype:
 | Application not installed, or closed during use | New domains blocked with the cause; recovers when it is back |
 | User with an invalid policy | Everything blocked: "Policy error", with the reason |
 | Refresh: unchanged, changed, server not running | As described in D9 |
-| Logout, and token expiry | Everything blocked again |
+| Logout, and token expiry | Everything blocked again, in every open tab and window |
+| Domain approved in one tab | Opens in another tab without a new check |
 | Chrome stops and restarts the background code | Login, approvals and reload counts are kept |
 | Chrome closed and reopened | Logged out; everything blocked from the first request |
 

@@ -10,6 +10,9 @@ the D3 prototype say so.
   other applications or Chrome's own background traffic.
 - **Other browsers.** The filter protects only the browser it is installed in. It has
   been tested only in Chrome; other Chromium-based browsers are expected to work.
+- **Other Chrome profiles.** The extension must be installed in each profile.
+- **Pages that are already open.** After a logout or a policy change they stay
+  visible; only their new requests are affected.
 - **WebRTC.** Direct audio, video and data connections bypass the extension's rules.
 - **Incognito windows**, unless the user enables the extension there.
 - **A user who disables or removes the extension.** Preventing that needs a

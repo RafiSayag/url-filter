@@ -229,6 +229,21 @@ discards the token.
 
 ## 6. Extension
 
+### Scope of the state
+
+One background part serves all tabs and windows of a Chrome profile.
+
+| Scope | State |
+|---|---|
+| Chrome profile | Login, policy, approved domains, connection to the application |
+| Tab | Reload count, list of blocked domains |
+
+- A login, logout, refresh or approval takes effect in every tab at once.
+- Pages that are already open stay visible after a logout or a policy change. Only
+  their new requests are affected.
+- Each Chrome profile has its own installation of the extension, its own login and
+  its own application process.
+
 ### Login states
 
 | State | Traffic | Shown to the user |
