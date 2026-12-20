@@ -204,6 +204,7 @@ def test_web_pages_may_not_read_the_replies(client):
     ('{"roles": {}, "users": {"a": {"policy": {}}}}', "password_hash"),
     ('{"roles": {}, "users": {"a": {"password_hash": "x", "policy": {}, "password": "y"}}}', "unknown field"),
     ('{"roles": {}, "users": {"a": {"password_hash": "x", "policy": {"allow": [], "allow": []}}}}', "repeated field 'allow'"),
+    ('{"roles": {"r": {}}, "users": {"two words": {"password_hash": "x", "role": "r"}}}', "user name"),
     ('{"roles": {}, "users": {}, "users": {}}', "repeated field 'users'"),
 ])
 def test_faulty_users_file_is_refused(tmp_path, text, reason):

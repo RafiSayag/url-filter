@@ -1,7 +1,10 @@
 """The users file: who may log in, and which policy each user gets."""
 import json
 import os
+import re
 from pathlib import Path
+
+USER_NAME = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 
 class UsersError(Exception):
@@ -32,6 +35,11 @@ def _check(condition, message):
         raise UsersError(message)
 
 
+def check_user_name(name):
+    _check(USER_NAME.fullmatch(name),
+           f"user name {name!r}: use 1 to 64 letters, digits, '.', '-' or '_'")
+
+
 def check_users(data):
     """Checks everything except the policies' content, which the application judges."""
     _check(isinstance(data, dict) and set(data) == {"roles", "users"},
@@ -42,7 +50,7 @@ def check_users(data):
         _check(isinstance(policy, dict), f"role '{name}': the policy must be an object")
     for name, user in data["users"].items():
         where = f"user '{name}'"
-        _check(name, "a user name is empty")
+        check_user_name(name)
         _check(isinstance(user, dict), f"{where}: must be an object")
         _check(isinstance(user.get("password_hash"), str), f"{where}: 'password_hash' must be a string")
         _check(("role" in user) != ("policy" in user), f"{where}: needs exactly one of 'role' and 'policy'")

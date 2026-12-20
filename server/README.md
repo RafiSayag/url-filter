@@ -37,5 +37,8 @@ For demonstration only. The password is the user name followed by `-demo`.
 .venv/bin/python server/add_user.py noam --policy noam_policy.json
 ```
 
+Usernames have 1 to 64 letters, digits, `.`, `-` or `_`. Passwords have at least 8
+characters.
+
 The running server picks up changes to the users file. If the changed file is faulty, it
 reports that and continues with the previous content.

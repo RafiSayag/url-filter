@@ -15,10 +15,11 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import best_match
 from werkzeug.security import generate_password_hash
 
-from users import UsersError, check_users, load_json, save_users
+from users import UsersError, check_user_name, check_users, load_json, save_users
 
 HERE = Path(__file__).parent
 SCHEMA = HERE.parent / "docs" / "policy.schema.json"
+MIN_PASSWORD = 8
 
 
 def load_policy(path):
@@ -32,8 +33,8 @@ def load_policy(path):
 
 def ask_password():
     password = getpass.getpass("Password: ")
-    if not password:
-        raise UsersError("the password is empty")
+    if len(password) < MIN_PASSWORD:
+        raise UsersError(f"the password must have at least {MIN_PASSWORD} characters")
     if getpass.getpass("Repeat the password: ") != password:
         raise UsersError("the passwords differ")
     return password
@@ -41,8 +42,7 @@ def ask_password():
 
 def add_user(users_file, name, role=None, policy_file=None):
     data = check_users(load_json(users_file))
-    if not name:
-        raise UsersError("the user name is empty")
+    check_user_name(name)
     if name in data["users"]:
         raise UsersError(f"user '{name}' already exists")
     if role is not None and role not in data["roles"]:

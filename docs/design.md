@@ -230,6 +230,14 @@ refuses to start if it is faulty. Changes are picked up while the server runs, s
 policy or role takes effect at the next refresh. A faulty change is reported, and the
 previous content stays in use.
 
+| Field | Limit | Enforced by |
+|---|---|---|
+| Username | 1 to 64 characters: `A-Z`, `a-z`, `0-9`, `.`, `-`, `_`. Case matters | `add_user.py` and the server, when it loads the file |
+| Password | At least 8 characters, of any kind | `add_user.py` |
+
+The extension only checks that both fields are filled in. `/login` answers a username
+outside these limits like any unknown user.
+
 ### Other
 
 Other errors, such as an unknown address, also have the form above. The server sends no
