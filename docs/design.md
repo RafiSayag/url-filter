@@ -1,6 +1,6 @@
 # Design
 
-**Status:** Draft, for review. D1 to D11 refer to the [key decisions](#2-key-decisions).
+**Status:** Reviewed by the owner on 2026-12-20. D1 to D11 refer to the [key decisions](#2-key-decisions).
 
 ## 1. Overview
 
