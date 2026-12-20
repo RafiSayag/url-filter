@@ -112,6 +112,9 @@ application. The list, based on the D3 prototype:
 | Allowed page | Opens; its content appears after the automatic reload |
 | Domain blocked by the policy | "Blocked by policy"; blocked content is listed in the popup |
 | Approved domain with a blocked subdomain | The subdomain stays blocked |
+| Page on `www` whose API is on `api`, with a policy that allows only `www` | The page opens; its API calls fail without causing a reload; the popup lists the `api` domain |
+| The same page after `api` is added to the policy and the policy is refreshed | The API calls work after the automatic reload |
+| Site with a name of about 200 characters | Opens like any other; its name fits in the checking page and the popup |
 | Page that always requests new domains | Stops after three reloads and offers "Reload" |
 | Page that redirects during loading | The reload count continues |
 | Application not installed, or closed during use | New domains blocked with the cause; recovers when it is back |
