@@ -1,18 +1,41 @@
-"""Runs Chrome on Windows with a temporary profile, and controls it.
+"""Runs Chrome with a temporary profile, and controls it.
 
 Talks the DevTools protocol over a pipe, the only way that still allows loading an
 extension from a folder into an ordinary Chrome.
 """
 import json
-import msvcrt
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 
-CHROME = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Google/Chrome/Application/chrome.exe"
+WINDOWS = sys.platform == "win32"
+if WINDOWS:
+    import msvcrt
+    CHROME = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Google/Chrome/Application/chrome.exe"
+else:
+    import fcntl
+    CHROME = Path("/opt/google/chrome/chrome")
+
+
+def start_with_pipes(command, child_in, child_out):
+    """Starts Chrome with the two pipe ends that it reads commands from and writes replies to."""
+    if WINDOWS:
+        handles = [msvcrt.get_osfhandle(child_in), msvcrt.get_osfhandle(child_out)]
+        for handle in handles:
+            os.set_handle_inheritable(handle, True)
+        return subprocess.Popen(
+            [*command, f"--remote-debugging-io-pipes={handles[0]},{handles[1]}"],
+            startupinfo=subprocess.STARTUPINFO(lpAttributeList={"handle_list": handles}), close_fds=True)
+    # Here Chrome expects them as file descriptors 3 and 4. The copies cannot have these numbers.
+    ends = [fcntl.fcntl(end, fcntl.F_DUPFD, 10) for end in (child_in, child_out)]
+    process = subprocess.Popen(["bash", "-c", f'exec "$0" "$@" 3<&{ends[0]} 4>&{ends[1]}', *command], pass_fds=ends)
+    for end in ends:
+        os.close(end)
+    return process
 
 
 def wait_for(condition, what, timeout=15):
@@ -65,19 +88,19 @@ class Page:
 
 
 class Chrome:
-    def __init__(self, *args):
+    def __init__(self, *args, native_hosts=None):
+        """On Linux, Chrome looks for applications in its profile, so native_hosts is linked there."""
         self.work = Path(tempfile.mkdtemp(prefix="url-filter-chrome-"))
+        if native_hosts:
+            (self.work / "profile").mkdir()
+            (self.work / "profile" / "NativeMessagingHosts").symlink_to(native_hosts)
         child_in, self._write = os.pipe()
         self._read, child_out = os.pipe()
-        handles = [msvcrt.get_osfhandle(child_in), msvcrt.get_osfhandle(child_out)]
-        for handle in handles:
-            os.set_handle_inheritable(handle, True)
-        self.process = subprocess.Popen(
+        self.process = start_with_pipes(
             [str(CHROME), "--headless=new", f"--user-data-dir={self.work / 'profile'}", "--no-first-run",
-             "--no-default-browser-check", "--remote-debugging-pipe",
-             f"--remote-debugging-io-pipes={handles[0]},{handles[1]}", "--enable-unsafe-extension-debugging",
+             "--no-default-browser-check", "--remote-debugging-pipe", "--enable-unsafe-extension-debugging",
              *args, "about:blank"],
-            startupinfo=subprocess.STARTUPINFO(lpAttributeList={"handle_list": handles}), close_fds=True)
+            child_in, child_out)
         os.close(child_in)
         os.close(child_out)
         self._buffer, self._id = b"", 0

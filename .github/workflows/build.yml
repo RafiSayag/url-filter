@@ -6,7 +6,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  # The files that users get, built the same way everywhere
+  package:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -21,22 +22,46 @@ jobs:
           path: dist
           if-no-files-found: error
 
-  # What a Linux container cannot do: run the Windows executable, and Chrome on Windows
-  test-windows:
-    needs: build
-    runs-on: windows-2025
-    timeout-minutes: 15
+  # Builds with the system's own tools, then tests that build and the files from the package job
+  test:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: linux, machine: ubuntu-24.04, preset: linux, exe: url-filter }
+          - { system: windows, machine: windows-2025, preset: windows-native, exe: url-filter.exe }
+    name: test-${{ matrix.system }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: python -m pip install -r tests/requirements.txt
+      - name: Build the application
+        working-directory: app
+        run: cmake --preset ${{ matrix.preset }} && cmake --build --preset ${{ matrix.preset }} --parallel 4
+      - name: Build and test the extension
+        working-directory: extension
+        run: npm ci --no-fund --no-audit && npm run check && npm test && npm run build
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - run: python -m pip install -r tests/requirements.txt
-      - run: python -m pytest -q tests server/tests --app dist/windows/url-filter.exe
-      - run: python -m pytest -q extension/browser-tests --package dist
+      - name: Make the packaged executable runnable  # artifacts do not keep this permission
+        if: matrix.system == 'linux'
+        run: chmod +x dist/linux/url-filter
+      - name: Test the application and the web server
+        run: >-
+          python -m pytest -q tests server/tests
+          --app build/${{ matrix.preset }}/${{ matrix.exe }}
+          --app dist/${{ matrix.system }}/${{ matrix.exe }}
+      - name: Test in Chrome
+        run: python -m pytest -q extension/browser-tests --package dist

@@ -1,17 +1,21 @@
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
-import winreg
+import tarfile
 import zipfile
 from pathlib import Path
 
 import pytest
-from chrome import Chrome, wait_for
+from chrome import WINDOWS, Chrome, wait_for
 from popup import Popup
 from site_server import Site
+
+if WINDOWS:
+    import winreg
 
 SERVER_DIR = Path(__file__).parent.parent.parent / "server"
 
@@ -50,8 +54,10 @@ class WebServer:
 
     def stop(self):
         if self.process:
-            # On Windows, a virtual environment's python.exe starts another process
-            subprocess.run(["taskkill", "/f", "/t", "/pid", str(self.process.pid)], capture_output=True)
+            if WINDOWS:  # where a virtual environment's python.exe starts another process
+                subprocess.run(["taskkill", "/f", "/t", "/pid", str(self.process.pid)], capture_output=True)
+            else:
+                self.process.kill()
             self.process.wait()
             self.process = None
 
@@ -85,36 +91,40 @@ def site():
 
 
 @pytest.fixture
-def chrome(server, site):
+def chrome(server, site, installation):
     chrome = Chrome(
         f"--host-resolver-rules=MAP localhost:8080 127.0.0.1:{server.port}, MAP *.test 127.0.0.1",
-        f"--unsafely-treat-insecure-origin-as-secure={site.url('worker.test', '')}")  # for its service worker
+        f"--unsafely-treat-insecure-origin-as-secure={site.url('worker.test', '')}",  # for its service worker
+        native_hosts=installation.native_hosts)
     yield chrome
     chrome.close()
 
 
-class Installation:
-    """The product, installed by its own script in a temporary home folder.
+class WindowsInstallation:
+    """The product, installed by its own script from the archive, in a temporary home folder.
 
     Chrome finds the application through the registry, which is shared with the user's
     own installation. Its value is put back at the end.
     """
 
     KEY = r"Software\Google\Chrome\NativeMessagingHosts\com.url_filter.app"
+    native_hosts = None
 
     def __init__(self, package, home):
-        with zipfile.ZipFile(Path(package) / "url-filter-windows.zip") as archive:
+        with zipfile.ZipFile(package / "url-filter-windows.zip") as archive:
             archive.extractall(home / "download")
         self.script = home / "download" / "url-filter" / "install.ps1"
         self.home = home
-        self.extension = home / "url-filter" / "extension"
-        self.executable = home / "url-filter" / "application" / "url-filter.exe"
+        self.target = home / "url-filter"
+        self.executable = self.target / "application" / "url-filter.exe"
 
-    def run_script(self, *args):
+    def install(self, *args):
         subprocess.run(
-            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-             str(self.script), *args],
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(self.script), *args],
             env={**os.environ, "USERPROFILE": str(self.home)}, check=True, stdin=subprocess.DEVNULL)
+
+    def uninstall(self):
+        self.install("-Uninstall")
 
     def registered(self):
         try:
@@ -141,12 +151,56 @@ class Installation:
             subprocess.run(["taskkill", "/f", "/pid", str(pid)], capture_output=True)
 
 
+class LinuxInstallation:
+    """The same on Linux, where Chrome finds the application through a file in the home folder."""
+
+    def __init__(self, package, home):
+        with tarfile.open(package / "url-filter-linux.tar.gz") as archive:
+            archive.extractall(home / "download", filter="data")
+        self.script = home / "download" / "url-filter" / "install.sh"
+        self.home = home
+        self.target = home / ".local/share/url-filter"
+        self.executable = self.target / "application" / "url-filter"
+        self.native_hosts = home / ".config/google-chrome/NativeMessagingHosts"
+        self.manifest = self.native_hosts / "com.url_filter.app.json"
+
+    def install(self, *args):
+        subprocess.run(["sh", str(self.script), *args], env={**os.environ, "HOME": str(self.home)}, check=True)
+
+    def uninstall(self):
+        self.install("--uninstall")
+
+    def registered(self):
+        return self.manifest.read_text() if self.manifest.exists() else None
+
+    def register(self, value):
+        if value is not None:
+            self.manifest.write_text(value)
+        else:
+            self.manifest.unlink(missing_ok=True)
+
+    def processes(self):
+        found = []
+        for link in Path("/proc").glob("[0-9]*/exe"):
+            try:
+                if link.readlink() == self.executable:
+                    found.append(int(link.parent.name))
+            except OSError:
+                pass  # it has ended, or belongs to another user
+        return found
+
+    def kill(self):
+        for pid in self.processes():
+            os.kill(pid, signal.SIGKILL)
+
+
 @pytest.fixture(scope="session")
 def installation(request, tmp_path_factory):
-    installation = Installation(request.config.getoption("--package"), tmp_path_factory.mktemp("home"))
+    package = Path(request.config.getoption("--package")).resolve()
+    installation = (WindowsInstallation if WINDOWS else LinuxInstallation)(package, tmp_path_factory.mktemp("home"))
     before = installation.registered()
     try:
-        installation.run_script()
+        installation.install()
         yield installation
     finally:
         installation.register(before)
@@ -154,7 +208,7 @@ def installation(request, tmp_path_factory):
 
 @pytest.fixture
 def extension_id(chrome, installation):
-    return chrome.load_extension(installation.extension)
+    return chrome.load_extension(installation.target / "extension")
 
 
 @pytest.fixture

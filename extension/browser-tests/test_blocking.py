@@ -54,7 +54,7 @@ def test_page_from_before_the_extension(chrome, server, installation, site):
     """When Chrome starts, it can open the first page before it has loaded the extension."""
     server.set_policy(allow=domains("a.test"))
     pages = [open_allowed(chrome, site.url(host)) for host in ("a.test", "b.test")]
-    popup = Popup(chrome, chrome.load_extension(installation.extension))
+    popup = Popup(chrome, chrome.load_extension(installation.target / "extension"))
     for page in pages:
         page.wait_for_title("Please log in")
     popup.login("student", "student-demo")

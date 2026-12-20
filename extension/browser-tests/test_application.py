@@ -91,13 +91,13 @@ def test_addresses_that_cannot_be_checked(logged_in, url):
 
 
 def test_install_again_and_uninstall(installation):
-    installation.run_script()
+    installation.install()
     assert installation.executable.exists()
     registered = installation.registered()
-    installation.run_script("-Uninstall")
+    installation.uninstall()
     try:
         assert installation.registered() is None
-        assert list((installation.home / "url-filter").iterdir()) == []
+        assert list(installation.target.iterdir()) == []
     finally:
-        installation.run_script()
+        installation.install()
     assert installation.registered() == registered

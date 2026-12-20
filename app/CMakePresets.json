@@ -17,11 +17,20 @@
       "inherits": "linux",
       "binaryDir": "${sourceDir}/../build/windows",
       "toolchainFile": "${sourceDir}/cmake/mingw-w64.cmake"
+    },
+    {
+      "name": "windows-native",
+      "description": "On Windows, with MinGW-w64 in the PATH",
+      "inherits": "linux",
+      "generator": "MinGW Makefiles",
+      "binaryDir": "${sourceDir}/../build/windows-native",
+      "cacheVariables": { "CMAKE_C_COMPILER": "gcc", "CMAKE_CXX_COMPILER": "g++" }
     }
   ],
   "buildPresets": [
     { "name": "linux", "configurePreset": "linux" },
     { "name": "sanitize", "configurePreset": "sanitize" },
-    { "name": "windows", "configurePreset": "windows" }
+    { "name": "windows", "configurePreset": "windows" },
+    { "name": "windows-native", "configurePreset": "windows-native" }
   ]
 }
