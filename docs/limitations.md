@@ -37,3 +37,12 @@ confirmed by testing.
 - A badly written regex can be very slow on certain names. This is accepted
   because names are short (253 characters at most) and policies come from the
   organization's own server.
+
+## Effects of the login and policy API (D6, D9)
+
+- A policy changed on the server takes effect only when the user presses "Refresh
+  Policy" or logs in again, so at the latest after the token expires. Users whose
+  access was reduced have no reason to refresh.
+- A token cannot be cancelled before it expires.
+- A fault in the application, or no access to the web server at login, stops
+  browsing.

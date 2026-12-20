@@ -16,9 +16,10 @@ decision.
 | [D3](#d3-how-the-extension-blocks-traffic) | How the extension blocks traffic | Decided, prototype pending | Block-all rule, ask on first use, reload |
 | [D4](#d4-content-loaded-from-other-domains) | Content loaded from other domains | Decided | Check every domain |
 | [D5](#d5-domain-and-subdomain-matching) | Domain and subdomain matching | Decided | Plain domain plus a regex for subdomains |
-| [D6](#d6-failure-behaviour) | Failure behaviour | Open | Block everything except login |
+| [D6](#d6-failure-behaviour) | Failure behaviour | Decided | Fail closed, with the actual cause shown |
 | [D7](#d7-policy-format) | Policy format | Open | JSON allow list |
 | [D8](#d8-build-and-test-tools) | Build and test tools | Open | Depends on D1 and D2 |
+| [D9](#d9-login-and-policy-api) | Login and policy API | Decided | Login returns a JWT, which then fetches the policy |
 
 ## D1. Extension to application transport
 
@@ -188,7 +189,7 @@ is matched against the regex:
 
 ## D6. Failure behaviour
 
-**Status:** Open
+**Status:** Decided
 
 Cases: not logged in, failed login, web server unreachable, application missing
 or crashed, invalid policy.
@@ -200,6 +201,27 @@ or crashed, invalid policy.
 
 **Recommendation:** A, with a page that states the actual cause ("not logged
 in", "application not running") instead of a plain "blocked".
+
+**Decision (2026-12-20):** A, fail closed. With B, closing the application would
+bypass the filter.
+
+| Situation | Traffic | Message |
+|---|---|---|
+| Not logged in, or login expired | All blocked | Please log in |
+| Wrong username or password | All blocked | Login failed |
+| Web server unreachable at login | All blocked | Can't reach the login server, with a retry button |
+| Web server unreachable after login | Filtered with the current policy | None, unless a refresh was requested (D9) |
+| Application missing or won't start | All blocked | Filtering application not running |
+| Application crashes mid-session | Approved domains work, new ones are blocked | Same, while the extension tries to restart it |
+| Invalid policy | All blocked | Policy error, with the reason |
+| Domain not in the policy | That domain is blocked | Blocked by policy |
+
+- Only the last row is a `BLOCKED` verdict. The application's API reports errors
+  separately from verdicts.
+- A login lasts until logout, Chrome closing or token expiry (D9).
+- The token and the policy are held in memory only. The password is never stored.
+- To confirm in the D3 prototype: the block-all rule does not stop the
+  extension's own requests to the web server.
 
 ## D7. Policy format
 
@@ -230,6 +252,38 @@ determine the C++ toolchain.
 
 **Requirement from D2:** the application must support being built for multiple
 platforms. The initial version will probably include at least Linux and Windows.
+
+## D9. Login and policy API
+
+**Status:** Decided
+
+How the web server knows which user is asking for a policy. The interviewer left
+the choice open, and noted that a JWT avoids keeping sessions and that the policy
+would be fetched by an API call once authenticated.
+
+| Option | For | Against |
+|---|---|---|
+| A. One call: username and password in, policy out | Minimal server | Every policy update needs the password again; no time limit |
+| B. Login returns a JWT, which then fetches the policy | Policy can be refreshed without the password; token expiry limits the login | Slightly more server work, with a JWT library |
+
+**Recommendation:** B.
+
+**Decision (2026-12-20):** B.
+
+- `POST /login` takes a username and password, and returns a JWT and its lifetime.
+- `GET /policy` takes the JWT and returns that user's policy.
+- The server stores no sessions; it checks the token's signature and expiry.
+- The token lifetime is 8 hours, configurable on the server.
+- The extension has a "Refresh Policy" button:
+
+| Server's answer | Result |
+|---|---|
+| New policy received | Replace the policy and clear all approved domains, even if it is unchanged |
+| Token rejected or expired | Log out and block everything |
+| Server unreachable | Keep the current policy and show "Couldn't refresh" |
+
+**Left for later:** periodic refresh. It would run the same code on a timer, with
+no API change.
 
 ## Template
 

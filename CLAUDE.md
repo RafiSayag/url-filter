@@ -10,15 +10,16 @@ project steps; read it before design or implementation work.
 |---|---|---|
 | Chrome extension | TypeScript | Logs the user in, receives their policy, checks every domain with the local application, blocks what is not allowed |
 | Local application | C++ | Stateless check: receives a policy and a domain in each request, answers `BLOCKED` or `ALLOWED` |
-| Mock web server | Python | Checks username and password, returns that user's policy |
+| Mock web server | Python | Checks username and password, returns a JWT; returns the user's policy for a valid JWT |
 
-Flow: extension -> web server (login, get policy), then
+Flow: extension -> web server (login, then get policy with the JWT), then
 extension -> local application (policy + domain -> verdict) the first time each
 domain is used in a session. See D3 in `docs/decisions.md`.
 
 ## Rules
 
 - Block by default: anything not explicitly permitted is `BLOCKED`.
+- Fail closed: on any fault, block and show the actual cause (D6).
 - Policies work at the domain level only, never on paths or query strings.
 - A policy entry is a plain domain plus an optional regex for the subdomain part
   (D5 in `docs/decisions.md`).
