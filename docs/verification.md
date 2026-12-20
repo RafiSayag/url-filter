@@ -138,8 +138,8 @@ installation through `chrome://extensions`:
 
 | Steps | Expected | Result |
 |---|---|---|
-| Log in, open an allowed site, close all Chrome windows, start Chrome again with that site as the first page | Logged out; the site is replaced by "Please log in" | Open. A first try on 2026-12-20 was probably made with an old copy of the extension |
-| Then press F5 on that page | "Please log in" | Open |
+| Log in, open an allowed site, close all Chrome windows, start Chrome again with that site as the first page | Logged out; the site is replaced by "Please log in" | Passed on 2026-12-20, version 0.2.0 |
+| Then press F5 on that page | "Please log in" | Passed on 2026-12-20, version 0.2.0 |
 
 ## 7. Not verified
 
