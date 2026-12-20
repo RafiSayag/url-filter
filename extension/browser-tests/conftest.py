@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from chrome import WINDOWS, Chrome, wait_for
+from chrome import BROWSERS, WINDOWS, Chrome, wait_for
 from popup import Popup
 from site_server import Site
 
@@ -22,6 +22,7 @@ SERVER_DIR = Path(__file__).parent.parent.parent / "server"
 
 def pytest_addoption(parser):
     parser.addoption("--package", required=True, metavar="FOLDER", help="the result of the container build")
+    parser.addoption("--browser", choices=BROWSERS, default="chrome")
 
 
 class WebServer:
@@ -91,8 +92,9 @@ def site():
 
 
 @pytest.fixture
-def chrome(server, site, installation):
+def chrome(request, server, site, installation):
     chrome = Chrome(
+        request.config.getoption("--browser"),
         f"--host-resolver-rules=MAP localhost:8080 127.0.0.1:{server.port}, MAP *.test 127.0.0.1",
         f"--unsafely-treat-insecure-origin-as-secure={site.url('worker.test', '')}",  # for its service worker
         native_hosts=installation.native_hosts)
@@ -103,14 +105,15 @@ def chrome(server, site, installation):
 class WindowsInstallation:
     """The product, installed by its own script from the archive, in a temporary home folder.
 
-    Chrome finds the application through the registry, which is shared with the user's
-    own installation. Its value is put back at the end.
+    The browser finds the application through the registry, which is shared with the user's
+    own installation. Its values are put back at the end.
     """
 
-    KEY = r"Software\Google\Chrome\NativeMessagingHosts\com.url_filter.app"
+    KEYS = [rf"Software\{browser}\NativeMessagingHosts\com.url_filter.app"
+            for browser in (r"Google\Chrome", r"Microsoft\Edge")]
     native_hosts = None
 
-    def __init__(self, package, home):
+    def __init__(self, package, home, browser):
         with zipfile.ZipFile(package / "url-filter-windows.zip") as archive:
             archive.extractall(home / "download")
         self.script = home / "download" / "url-filter" / "install.ps1"
@@ -127,16 +130,20 @@ class WindowsInstallation:
         self.install("-Uninstall")
 
     def registered(self):
-        try:
-            return winreg.QueryValue(winreg.HKEY_CURRENT_USER, self.KEY)
-        except FileNotFoundError:
-            return None
+        """The registration for each browser, or None."""
+        def value(key):
+            try:
+                return winreg.QueryValue(winreg.HKEY_CURRENT_USER, key)
+            except FileNotFoundError:
+                return None
+        return [value(key) for key in self.KEYS]
 
-    def register(self, value):
-        if value is not None:
-            winreg.SetValue(winreg.HKEY_CURRENT_USER, self.KEY, winreg.REG_SZ, value)
-        elif self.registered() is not None:
-            winreg.DeleteKey(winreg.HKEY_CURRENT_USER, self.KEY)
+    def register(self, values):
+        for key, value, current in zip(self.KEYS, values, self.registered()):
+            if value is not None:
+                winreg.SetValue(winreg.HKEY_CURRENT_USER, key, winreg.REG_SZ, value)
+            elif current is not None:
+                winreg.DeleteKey(winreg.HKEY_CURRENT_USER, key)
 
     def processes(self):
         """The process IDs of this installation's application, and of no other."""
@@ -152,17 +159,20 @@ class WindowsInstallation:
 
 
 class LinuxInstallation:
-    """The same on Linux, where Chrome finds the application through a file in the home folder."""
+    """The same on Linux, where each browser finds the application through its own file in the home folder."""
 
-    def __init__(self, package, home):
+    FOLDERS = {"chrome": "google-chrome", "edge": "microsoft-edge"}
+
+    def __init__(self, package, home, browser):
         with tarfile.open(package / "url-filter-linux.tar.gz") as archive:
             archive.extractall(home / "download", filter="data")
         self.script = home / "download" / "url-filter" / "install.sh"
         self.home = home
         self.target = home / ".local/share/url-filter"
         self.executable = self.target / "application" / "url-filter"
-        self.native_hosts = home / ".config/google-chrome/NativeMessagingHosts"
-        self.manifest = self.native_hosts / "com.url_filter.app.json"
+        folders = {name: home / ".config" / folder / "NativeMessagingHosts" for name, folder in self.FOLDERS.items()}
+        self.native_hosts = folders[browser]
+        self.manifests = [folder / "com.url_filter.app.json" for folder in folders.values()]
 
     def install(self, *args):
         subprocess.run(["sh", str(self.script), *args], env={**os.environ, "HOME": str(self.home)}, check=True)
@@ -171,13 +181,15 @@ class LinuxInstallation:
         self.install("--uninstall")
 
     def registered(self):
-        return self.manifest.read_text() if self.manifest.exists() else None
+        """The registration for each browser, or None."""
+        return [manifest.read_text() if manifest.exists() else None for manifest in self.manifests]
 
-    def register(self, value):
-        if value is not None:
-            self.manifest.write_text(value)
-        else:
-            self.manifest.unlink(missing_ok=True)
+    def register(self, values):
+        for manifest, value in zip(self.manifests, values):
+            if value is not None:
+                manifest.write_text(value)
+            else:
+                manifest.unlink(missing_ok=True)
 
     def processes(self):
         found = []
@@ -197,7 +209,8 @@ class LinuxInstallation:
 @pytest.fixture(scope="session")
 def installation(request, tmp_path_factory):
     package = Path(request.config.getoption("--package")).resolve()
-    installation = (WindowsInstallation if WINDOWS else LinuxInstallation)(package, tmp_path_factory.mktemp("home"))
+    installation = (WindowsInstallation if WINDOWS else LinuxInstallation)(
+        package, tmp_path_factory.mktemp("home"), request.config.getoption("--browser"))
     before = installation.registered()
     try:
         installation.install()

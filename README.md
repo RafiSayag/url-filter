@@ -1,6 +1,6 @@
 # URL Filter
 
-A Chrome extension that blocks all web traffic until the user logs in, and then every domain
+A browser extension, for Chrome and Edge, that blocks all web traffic until the user logs in, and then every domain
 that their organization's policy does not allow.
 
 Written as an interview homework. The assignment is in [docs/project.md](docs/project.md).
@@ -27,9 +27,9 @@ flowchart LR
 
 ## Getting started
 
-You need Windows or Linux with Chrome, Podman or Docker, and Python 3.
+You need Windows or Linux with Chrome or Edge, Podman or Docker, and Python 3.
 
-**The extension blocks every website in its Chrome profile until you log in.** Use a
+**The extension blocks every website in its browser profile until you log in.** Use a
 separate profile to keep your normal one working.
 
 1. In this folder, build and test everything:
@@ -55,7 +55,7 @@ separate profile to keep your normal one working.
    `wikipedia.org` opens and `example.org` is blocked.
 
 GitHub Actions builds and tests everything on both Linux and Windows, including the extension in
-Chrome. Its Windows machine builds without containers, so the container build on Windows has
+Chrome and Edge. Its Windows machine builds without containers, so the container build on Windows has
 been tried only inside WSL.
 
 ## Documents
@@ -67,3 +67,8 @@ been tried only inside WSL.
 | [docs/verification.md](docs/verification.md) | What is tested, and how |
 | [docs/limitations.md](docs/limitations.md) | What it does not do |
 | [extension/README.md](extension/README.md), [server/README.md](server/README.md) | Working on each component |
+
+## Licence
+
+[MIT](LICENSE). The archives also contain libraries with their own licences, in the folder
+`licences`.

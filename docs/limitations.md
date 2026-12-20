@@ -9,7 +9,7 @@ the D3 prototype say so.
 - **Other programs.** Only web requests made by pages in Chrome are filtered, not
   other applications or Chrome's own background traffic.
 - **Other browsers.** The filter protects only the browser it is installed in. It has
-  been tested only in Chrome; other Chromium-based browsers are expected to work.
+  been tested in Chrome and Edge. The install scripts do not register the application for others.
 - **Other Chrome profiles.** The extension must be installed in each profile.
 - **Pages that are already open.** After a logout or a policy change they stay
   visible; only their new requests are affected.

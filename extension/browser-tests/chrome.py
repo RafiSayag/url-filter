@@ -1,7 +1,8 @@
-"""Runs Chrome with a temporary profile, and controls it.
+"""Runs Chrome or Edge with a temporary profile, and controls it. Edge is built from Chrome's
+code, so "Chrome" here means both.
 
 Talks the DevTools protocol over a pipe, the only way that still allows loading an
-extension from a folder into an ordinary Chrome.
+extension from a folder into an ordinary browser.
 """
 import json
 import os
@@ -15,10 +16,13 @@ from pathlib import Path
 WINDOWS = sys.platform == "win32"
 if WINDOWS:
     import msvcrt
-    CHROME = Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Google/Chrome/Application/chrome.exe"
+    BROWSERS = {
+        "chrome": Path(os.environ["ProgramFiles"]) / "Google/Chrome/Application/chrome.exe",
+        "edge": Path(os.environ["ProgramFiles(x86)"]) / "Microsoft/Edge/Application/msedge.exe",
+    }
 else:
     import fcntl
-    CHROME = Path("/opt/google/chrome/chrome")
+    BROWSERS = {"chrome": Path("/opt/google/chrome/chrome"), "edge": Path("/opt/microsoft/msedge/msedge")}
 
 
 def start_with_pipes(command, child_in, child_out):
@@ -88,7 +92,7 @@ class Page:
 
 
 class Chrome:
-    def __init__(self, *args, native_hosts=None):
+    def __init__(self, browser, *args, native_hosts=None):
         """On Linux, Chrome looks for applications in its profile, so native_hosts is linked there."""
         self.work = Path(tempfile.mkdtemp(prefix="url-filter-chrome-"))
         if native_hosts:
@@ -97,7 +101,7 @@ class Chrome:
         child_in, self._write = os.pipe()
         self._read, child_out = os.pipe()
         self.process = start_with_pipes(
-            [str(CHROME), "--headless=new", f"--user-data-dir={self.work / 'profile'}", "--no-first-run",
+            [str(BROWSERS[browser]), "--headless=new", f"--user-data-dir={self.work / 'profile'}", "--no-first-run",
              "--no-default-browser-check", "--remote-debugging-pipe", "--enable-unsafe-extension-debugging",
              *args, "about:blank"],
             child_in, child_out)

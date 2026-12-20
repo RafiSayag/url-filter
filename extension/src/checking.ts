@@ -11,7 +11,7 @@ const TITLES: Record<Extract<Answer, { cause: string }>["cause"], string> = {
 };
 
 const HINTS: Partial<Record<keyof typeof TITLES, string>> = {
-  NOT_LOGGED_IN: "Use the URL Filter button in Chrome's toolbar.",
+  NOT_LOGGED_IN: "Use the URL Filter button in the browser's toolbar.",
 };
 
 function show(title: string, detail = ""): void {

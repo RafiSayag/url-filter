@@ -51,6 +51,7 @@ RUN npm run check && npm test && npm run build
 # build: builders skip stages that nothing uses.
 FROM app-test AS packages
 COPY install/ /install/
+COPY LICENSE /licences/url-filter.txt
 COPY --from=extension /src/build/extension /extension
 RUN set -e; for platform in windows linux; do \
       folder=/packages/$platform/url-filter; \

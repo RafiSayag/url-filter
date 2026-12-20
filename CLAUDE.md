@@ -71,7 +71,7 @@ results are data files in `tests/cases/`.
   `server/README.md`.
 - Extension: see `extension/README.md`. Logic that does not need Chrome stays free of the
   `chrome` API, so that Node can test it.
-- Browser tests need Python and Chrome, on Windows or Linux:
-  `python -m pytest extension/browser-tests --package dist`
+- Browser tests need Python and Chrome or Edge, on Windows or Linux:
+  `python -m pytest extension/browser-tests --package dist [--browser edge]`
 - GitHub Actions runs the container build on every push. Then a Linux and a Windows machine
   each build without containers and run all tests, including the browser tests.

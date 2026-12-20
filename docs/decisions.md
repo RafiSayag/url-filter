@@ -522,6 +522,36 @@ it, and users need the archives. Reconsider if builds are slow.
 
 **When:** together with the first C++ code, then extended with each component.
 
+## D12. Supported browsers
+
+**Status:** Decided
+
+Edge, Chromium and others are built from Chrome's code and run the same extension. They differ
+in where they look for the application.
+
+| Option | For | Against |
+|---|---|---|
+| A. Chrome only | Least to test | Edge is installed on every Windows computer, and would be an unfiltered way out |
+| B. Chrome and Edge | Covers the most common browsers; both can be tested automatically | Every test runs twice |
+| C. Every browser based on Chromium | Widest | Claims support for browsers that we do not test |
+
+**Recommendation:** B.
+
+**Decision (2026-12-20):** B.
+
+| Browser | Windows, under `HKCU\Software` | Linux, under `~/.config` |
+|---|---|---|
+| Chrome | `Google\Chrome` | `google-chrome` |
+| Edge | `Microsoft\Edge`, then `Chromium` and `Google\Chrome` | `microsoft-edge` |
+
+- The install scripts always register the application for both browsers, without asking or
+  detecting. A registration for a browser that is not installed does no harm, and works if it is
+  installed later.
+- Edge on Windows also finds Chrome's registration. It gets its own anyway, so that it does not
+  depend on that.
+- The extension is the same for both, with the same ID, and must be loaded in each.
+- Another browser needs one more entry in each install script, and a test run.
+
 ## Template
 
 ```markdown

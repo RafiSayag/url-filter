@@ -1,4 +1,4 @@
-# Chrome extension
+# Browser extension
 
 Blocks all web traffic until the user logs in, and then every domain that the user's policy
 does not allow. [design.md](../docs/design.md), section 6, describes how.
@@ -17,18 +17,18 @@ Without containers, with Node.js 24, in this folder: `npm ci`, then `npm run che
 2. Install the application and the extension, in PowerShell:
 
    ```
-   powershell -ExecutionPolicy Bypass -File "\\wsl.localhost\Ubuntu\home\rafi\url-filter\dist\windows\install.ps1"
+   powershell -ExecutionPolicy Bypass -File "<project folder>\dist\windows\install.ps1"
    ```
 
-3. In `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and select
+3. In `chrome://extensions` or `edge://extensions`, turn on Developer mode, choose "Load unpacked" and select
    the folder that the script names. After installing a new version, press the reload
    button there. To install while logged in, log out first: a running application cannot
    be replaced.
 4. Click the extension's button and log in as one of the demo users.
 
 **From step 3 on, this Chrome profile can't open any website until you log in.** Use a separate
-profile to keep your normal one working. To stop filtering, turn the extension off in
-`chrome://extensions`.
+profile to keep your normal one working. To stop filtering, turn the extension off on
+that page.
 
 ## Code
 
@@ -59,3 +59,5 @@ back. It works on Windows and Linux. After installing `tests/requirements.txt`:
 ```
 python -m pytest extension/browser-tests --package dist
 ```
+
+Add `--browser edge` to run them in Edge instead of Chrome.

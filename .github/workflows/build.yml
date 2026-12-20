@@ -65,3 +65,5 @@ jobs:
           --app dist/${{ matrix.system }}/${{ matrix.exe }}
       - name: Test in Chrome
         run: python -m pytest -q extension/browser-tests --package dist
+      - name: Test in Edge
+        run: python -m pytest -q extension/browser-tests --package dist --browser edge

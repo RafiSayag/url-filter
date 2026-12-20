@@ -1,4 +1,4 @@
-"""The connection to the installed application, in a real Chrome."""
+"""The connection to the installed application, in a real browser."""
 import pytest
 from chrome import wait_for
 from popup import Popup
@@ -65,7 +65,7 @@ def test_application_crashes(logged_in, installation):
 
 def test_application_not_installed(popup, installation):
     registered = installation.registered()
-    installation.register(None)
+    installation.register([None] * len(registered))
     try:
         popup.login("student", "student-demo")
         popup.expect("account", problem=NOT_RUNNING)
@@ -94,9 +94,10 @@ def test_install_again_and_uninstall(installation):
     installation.install()
     assert installation.executable.exists()
     registered = installation.registered()
+    assert None not in registered
     installation.uninstall()
     try:
-        assert installation.registered() is None
+        assert installation.registered() == [None] * len(registered)
         assert list(installation.target.iterdir()) == []
     finally:
         installation.install()

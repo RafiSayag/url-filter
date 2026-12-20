@@ -1,6 +1,6 @@
 # Design
 
-**Status:** Reviewed by the owner on 2026-12-20. D1 to D11 refer to the [key decisions](#2-key-decisions).
+**Status:** Reviewed by the owner on 2026-12-20. D1 to D12 refer to the [key decisions](#2-key-decisions).
 
 ## 1. Overview
 
@@ -63,6 +63,7 @@ The options and the full reasoning are in [decisions.md](decisions.md).
 | [D9](decisions.md#d9-login-and-policy-api) | Login and policy API | Login returns a JWT, which then fetches the policy | The server keeps no sessions, and a refresh does not need the password |
 | [D10](decisions.md#d10-users-and-roles) | Users and roles | Each user has either a role or a custom policy | Policies are managed per group, with room for exceptions |
 | [D11](decisions.md#d11-reproducible-builds) | Reproducible builds | One multi-stage `Containerfile`, also run by GitHub Actions | Builds do not depend on locally installed tools |
+| [D12](decisions.md#d12-supported-browsers) | Supported browsers | Chrome and Edge | The most common ones, and both are tested automatically |
 
 ## 3. Policy
 
@@ -426,15 +427,16 @@ variables are only a copy of this data.
 
 The scripts in `install/` install for the current user, without administrator rights.
 They copy the files and register the application. The user then loads the extension
-from its folder in `chrome://extensions`.
+from its folder in `chrome://extensions` or `edge://extensions`. Everything that this document says
+about Chrome also applies to Edge (D12).
 
 | Item | Windows | Linux |
 |---|---|---|
 | Script | `install.ps1`, `-Uninstall` to remove | `install.sh`, `--uninstall` to remove |
 | Folder, with `application` and `extension` in it | `%USERPROFILE%\url-filter` | `~/.local/share/url-filter` |
-| Application manifest | Next to the executable | `~/.config/google-chrome/NativeMessagingHosts/` |
+| Application manifest | Next to the executable | `~/.config/<browser>/NativeMessagingHosts/`, for `google-chrome` and `microsoft-edge` |
 | Path in the manifest | Relative to the manifest | Absolute, as Chrome requires there |
-| Registration | Registry key `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.url_filter.app` | The manifest's location |
+| Registration | Registry key `HKCU\Software\<browser>\NativeMessagingHosts\com.url_filter.app`, for `Google\Chrome` and `Microsoft\Edge` | The manifest's location |
 
 ```json
 {
@@ -450,4 +452,4 @@ The build makes `url-filter-windows.zip` and `url-filter-linux.tar.gz`, each wit
 application, the extension and a `README.txt` for users. They also contain `licences/`, with the licences of the libraries that are compiled
 into the executables. The build copies them from the sources that it uses.
 
-The extension requires Chrome 120 or later.
+The extension requires Chrome or Edge 120 or later.
