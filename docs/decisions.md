@@ -18,7 +18,7 @@ decision.
 | [D5](#d5-domain-and-subdomain-matching) | Domain and subdomain matching | Decided | Plain domain plus a regex for subdomains |
 | [D6](#d6-failure-behaviour) | Failure behaviour | Decided | Fail closed, with the actual cause shown |
 | [D7](#d7-policy-format) | Policy format | Decided | JSON with either an allow or a deny list, strictly validated |
-| [D8](#d8-build-and-test-tools) | Build and test tools | Partly decided | C++: CMake, GCC, MinGW-w64. Python: Flask, PyJWT, pytest. TypeScript: open |
+| [D8](#d8-build-and-test-tools) | Build and test tools | Decided | C++: CMake, GCC, MinGW-w64. Python: Flask, PyJWT, pytest. TypeScript: `tsc`, Node's test runner |
 | [D9](#d9-login-and-policy-api) | Login and policy API | Decided | Login returns a JWT, which then fetches the policy |
 | [D10](#d10-users-and-roles) | Users and roles | Decided | Each user has either a role or a custom policy |
 
@@ -276,7 +276,7 @@ the policy (a user able to alter it could also disable the extension).
 
 ## D8. Build and test tools
 
-**Status:** Partly decided. The TypeScript extension's tools are still open.
+**Status:** Decided
 
 **Requirement from D2:** the application must support being built for multiple
 platforms. The initial version will probably include at least Linux and Windows.
@@ -316,7 +316,41 @@ platforms. The initial version will probably include at least Linux and Windows.
 
 ### TypeScript extension
 
-**Open.**
+**Decision (2026-12-20):**
+
+| Need | Choice | Main alternative and why not |
+|---|---|---|
+| Compiler | `tsc` only, without a bundler | `tsc` plus esbuild: see below |
+| Unit tests | Node's built-in test runner | Vitest: an extra tool without a need for it yet |
+| User interface | Plain HTML and CSS | React or similar: too much for a login form and a few buttons |
+| Packages | npm: `typescript`, `@types/chrome`, `@types/node`, for development only | |
+
+We compile the extension with `tsc` only, without a bundler. The extension has no
+external libraries at run time and only a handful of source files, which Chrome
+can load directly as modules. A bundler would add a tool and a build step without
+a real benefit. If we later need a run-time library, one can be added without
+major code changes.
+
+- Logic worth unit testing, such as when to reload and when to clear approved
+  domains, is kept in functions that do not call Chrome directly.
+- Behaviour in real Chrome follows a written manual checklist at first.
+
+### Layout and installation
+
+**Decision (2026-12-20):**
+
+```
+app/         C++ application
+server/      Python web server and its tests
+extension/   TypeScript extension and its tests
+tests/       framing script and end-to-end tests
+docs/        design documents
+```
+
+- A public key in the extension's manifest keeps its ID the same on every
+  computer, because the application's manifest must name that ID.
+- An install script copies the extension and the executable to a Windows folder
+  and adds the registry key, so Chrome does not run files from the WSL network path.
 
 ## D9. Login and policy API
 
