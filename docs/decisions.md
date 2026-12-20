@@ -81,7 +81,7 @@ reserved for extensions installed by an organization's policy, and even then
 
 - Allow rules act as a verdict cache. Clear them on logout and on policy change.
 - Chrome allows up to 5000 session rules. Each approved domain needs two, so the
-  cache holds about 2500 domains.
+  cache holds about 2500 domains. When it is full, a new domain replaces the oldest.
 - "Verify every domain access" becomes "verify each domain the first time it is
   accessed in a session".
 

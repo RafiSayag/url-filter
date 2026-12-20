@@ -34,6 +34,11 @@ export interface Reply {
   visit?: Visit; // of the tab that the request names
 }
 
+/** The reply to any request, if something unexpected went wrong. */
+export interface Failure {
+  failure: string;
+}
+
 /** The reply to "check": a verdict, or why there is none. Only ALLOWED lets traffic through. */
 export type Answer =
   | { verdict: "ALLOWED" | "BLOCKED" }

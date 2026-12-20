@@ -13,6 +13,7 @@ class World {
   stored: Session | undefined;
   alarm: number | null = null;
   time = 1_000_000;
+  slow = false; // storing takes a while, as in Chrome
   loginReply: LoginResult | Promise<LoginResult> = GOOD_LOGIN;
   policyReply: PolicyResult | Promise<PolicyResult> = GOOD_POLICY;
   policyRequests: (string | undefined)[][] = [];
@@ -21,7 +22,10 @@ class World {
   manager(): SessionManager {
     return new SessionManager({
       load: async () => this.stored,
-      save: async (session) => void (this.stored = session),
+      save: async (value) => {
+        if (this.slow) await settle();
+        this.stored = value;
+      },
       scheduleExpiry: async (time) => void (this.alarm = time),
       login: async () => this.loginReply,
       fetchPolicy: async (token, etag) => {
@@ -175,4 +179,20 @@ test("a policy that arrives after logout is discarded", async () => {
 test("the login survives a restart of the background", async () => {
   await session.login("dana", "pw");
   assert.deepEqual(await world.manager().status(), { state: "ACTIVE", username: "dana" });
+});
+
+test("a policy error that is reported during a logout does not undo it", async () => {
+  await session.login("dana", "pw");
+  world.slow = true;
+  const logout = session.logout(); // not stored yet
+  await Promise.all([session.reportPolicyError('"a"', "bad"), logout]);
+  assert.deepEqual(await session.status(), { state: "LOGGED_OUT" });
+});
+
+test("a policy error that is reported during a refresh does not undo it", async () => {
+  await session.login("dana", "pw");
+  world.policyReply = { kind: "policy", policy: { version: 1, deny: [] }, etag: '"b"' };
+  world.slow = true;
+  await Promise.all([session.refresh(), session.reportPolicyError('"a"', "bad")]);
+  assert.deepEqual(await session.status(), { state: "ACTIVE", username: "dana" });
 });

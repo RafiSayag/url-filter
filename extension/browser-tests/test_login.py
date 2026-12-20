@@ -2,7 +2,7 @@
 import json
 import time
 
-from chrome import wait_for
+from chrome import Page, wait_for
 from popup import Popup
 
 EXTENSION_ID = "dnnlnagmhdjbhcloacbiabhlgnnleppd"  # fixed by the key in the manifest
@@ -85,3 +85,10 @@ def test_login_survives_a_restart_of_the_background(chrome, extension_id, logged
     popup = Popup(chrome, extension_id)
     popup.expect("account", "")
     assert popup.text("user") == "student"
+
+
+def test_unexpected_failure_is_shown(chrome, extension_id, popup):
+    background = Page(chrome, chrome.background(extension_id))
+    background.eval("chrome.storage.session.set = () => Promise.reject(new Error('no space')); true")
+    popup.login("student", "student-demo")
+    popup.expect("login", "Something went wrong: Error: no space")

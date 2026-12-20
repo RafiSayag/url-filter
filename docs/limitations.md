@@ -39,7 +39,8 @@ the D3 prototype say so.
 - A verdict is reused until logout or a policy change. The application is not
   asked again for every request.
 - About 2500 approved domains can be remembered, because Chrome allows up to 5000
-  session rules and each domain needs two.
+  session rules and each domain needs two. After that, each new one replaces the oldest, whose
+  content is blocked and checked again the next time it is used.
 
 ## Effects of checking every domain (D4)
 
@@ -85,6 +86,7 @@ the D3 prototype say so.
 - A token cannot be cancelled before it expires.
 - A fault in the application, or no access to the web server at login, stops
   browsing.
+- Nothing limits the number of login attempts.
 - The web server must run on the user's own computer, because its address is fixed.
 - The web server is a mock and uses plain HTTP on localhost. A real product needs
   HTTPS, because the password and the token travel to the server.

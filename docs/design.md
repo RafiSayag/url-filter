@@ -407,13 +407,15 @@ through the checking page continue the same visit.
 | Token, expiry, policy, ETag, username | `chrome.storage.session` (memory) | Logout, expiry, Chrome closing |
 | Reload count per tab | `chrome.storage.session` | New visit, tab closing |
 | Blocked list per tab | `chrome.storage.session` | New page, tab closing |
-| Approved domains | The session rules themselves | Logout, expiry, new policy, Chrome closing |
+| Approved domains | The session rules themselves | Logout, expiry, new policy, Chrome closing. The oldest one, when there are more than 2500 |
 | Password | Never stored | |
 
 Chrome may stop the background code when it is idle and start it again, so
 variables are only a copy of this data.
 
 ### Messages from the extension's pages to the background
+
+Any of them can also be answered with `{ failure }`, a text, if something unexpected goes wrong.
 
 | Message | Reply |
 |---|---|

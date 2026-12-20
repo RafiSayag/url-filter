@@ -1,6 +1,6 @@
 // The window behind the extension's button. Shows the status and sends requests.
 
-import type { Changed, LogoutReason, RefreshResult, Reply, Request } from "./messages.ts";
+import type { Changed, Failure, LogoutReason, RefreshResult, Reply, Request } from "./messages.ts";
 import type { Visit } from "./visits.ts";
 
 const REASONS: Record<LogoutReason, string> = {
@@ -59,14 +59,22 @@ function show(reply: Reply): void {
   element("problem").textContent = problemOf(reply);
 }
 
-async function send(request: Request): Promise<Reply> {
-  const reply: Reply = await chrome.runtime.sendMessage(request);
+/** Undefined if something unexpected went wrong. The user is then told. */
+async function send(request: Request): Promise<Reply | undefined> {
+  const reply: Reply | Failure = await chrome.runtime.sendMessage(request);
+  if ("failure" in reply) {
+    if (request.type !== "status") await send({ type: "status" }); // show what is true now
+    element("message").textContent = `Something went wrong: ${reply.failure}`;
+    return undefined;
+  }
   show(reply);
   return reply;
 }
 
 /** Shows the result of something that the user did. */
-function showResult({ status, refresh }: Reply): void {
+function showResult(reply: Reply | undefined): void {
+  if (!reply) return;
+  const { status, refresh } = reply;
   let text = "";
   if (status.state === "LOGGED_OUT" && status.reason) text = REASONS[status.reason];
   else if (refresh) text = REFRESH_RESULTS[refresh];
@@ -102,6 +110,7 @@ element("reload").addEventListener("click", async () => {
 /** Shows the current status. A login can also end without the user, such as when it expires. */
 async function update(): Promise<void> {
   const reply = await send({ type: "status", ...(tab?.id !== undefined && { tabId: tab.id }) });
+  if (!reply) return;
   showVisit(reply.visit);
   if (reply.status.state === "LOGGED_OUT") showResult(reply);
 }

@@ -40,6 +40,7 @@ that page.
 | `application.ts` | The connection to the application: requests, timeout, reconnecting |
 | `filter.ts` | Answers whether an address is allowed, and approves it in Chrome |
 | `rules.ts` | Chrome's filtering rules, and the list of approved domains |
+| `queue.ts` | Runs changes one at a time, in order |
 | `visits.ts` | Per tab: blocked domains, and when to reload |
 | `checking.ts` | The page shown in place of an address that is not approved |
 | `server.ts` | The two requests to the web server |

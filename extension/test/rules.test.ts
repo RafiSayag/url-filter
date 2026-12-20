@@ -74,3 +74,15 @@ test("when Chrome refuses a rule, the host is not approved", async () => {
   chromeRules.fail = false;
   assert.equal(await approvals.approve("http", "a", approvals.generation), true);
 });
+
+test("when there are too many, the oldest approval ends", async () => {
+  const few = new Approvals(chromeRules, 2);
+  for (const host of ["a", "b", "c"]) assert.equal(await few.approve("http", host, few.generation), true);
+  assert.equal(few.approvedAt("http", "a"), undefined);
+  assert.deepEqual(chromeRules.filters, ["|http://b^", "|https://b^", "|http://c^", "|https://c^"]);
+
+  const restarted = new Approvals(chromeRules, 2);
+  await restarted.load();
+  await restarted.approve("http", "a", restarted.generation); // again
+  assert.deepEqual(chromeRules.filters, ["|http://c^", "|https://c^", "|http://a^", "|https://a^"]);
+});

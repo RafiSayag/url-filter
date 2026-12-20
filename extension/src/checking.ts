@@ -1,7 +1,7 @@
 // The page that Chrome shows in place of an address that is not approved yet. The address is
 // after the '?'. Goes on to it if it is allowed, otherwise shows why not.
 
-import type { Answer, Changed, Request } from "./messages.ts";
+import type { Answer, Changed, Failure, Request } from "./messages.ts";
 
 const TITLES: Record<Extract<Answer, { cause: string }>["cause"], string> = {
   NOT_LOGGED_IN: "Please log in",
@@ -41,8 +41,10 @@ async function check(url: URL): Promise<void> {
   checking = true;
   do {
     again = false;
-    const answer: Answer = await chrome.runtime.sendMessage({ type: "check", url: url.href } satisfies Request);
-    if ("cause" in answer) {
+    const answer: Answer | Failure = await chrome.runtime.sendMessage({ type: "check", url: url.href } satisfies Request);
+    if ("failure" in answer) {
+      show(TITLES.CHECK_FAILED, answer.failure);
+    } else if ("cause" in answer) {
       show(TITLES[answer.cause], "message" in answer ? answer.message : HINTS[answer.cause]);
     } else if (answer.verdict === "BLOCKED") {
       show("Blocked by policy");

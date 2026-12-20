@@ -4,7 +4,7 @@
 
 import { Application } from "./application.ts";
 import { Filter } from "./filter.ts";
-import type { Answer, Changed, Reply, Request } from "./messages.ts";
+import type { Answer, Changed, Failure, Reply, Request } from "./messages.ts";
 import { Approvals, fixedRules } from "./rules.ts";
 import { fetchPolicy, login, SERVER } from "./server.ts";
 import { type Session, SessionManager } from "./session.ts";
@@ -124,7 +124,8 @@ async function handle(request: Request, sender: chrome.runtime.MessageSender): P
     case "check": {
       const answer = await check(request.url);
       // The checking page now goes on to the address, which is still the same visit
-      const tabId = sender.url?.startsWith(CHECKING_PAGE) ? sender.tab?.id : undefined;
+      const inTab = sender.frameId === 0 && sender.url?.startsWith(CHECKING_PAGE); // not in a page's frame
+      const tabId = inTab ? sender.tab?.id : undefined;
       if (tabId !== undefined && "verdict" in answer && answer.verdict === "ALLOWED") visits.continueVisit(tabId);
       return answer;
     }
@@ -135,13 +136,13 @@ async function check(url: string): Promise<Answer> {
   try {
     return await filter.check(url);
   } catch (error) {
-    // For example, Chrome's limit for the number of rules
+    // For example, if Chrome refuses a rule
     return { cause: "CHECK_FAILED", message: String(error) };
   }
 }
 
-chrome.runtime.onMessage.addListener((request: Request, sender, reply: (value: Reply | Answer) => void) => {
-  void handle(request, sender).then(reply);
+chrome.runtime.onMessage.addListener((request: Request, sender, reply: (value: Reply | Answer | Failure) => void) => {
+  handle(request, sender).then(reply, (error: unknown) => reply({ failure: String(error) }));
   return true; // the reply comes later
 });
 

@@ -2,6 +2,7 @@
 // Does not use Chrome directly, so that it can be tested on its own.
 
 import type { LogoutReason, RefreshResult, Status } from "./messages.ts";
+import { Queue } from "./queue.ts";
 import type { LoginResult, PolicyResult } from "./server.ts";
 
 export interface ActiveSession {
@@ -33,6 +34,7 @@ export class SessionManager {
   // Changes with every login and logout. A reply that arrives after that belongs to
   // an earlier login, and is discarded.
   #epoch = 0;
+  readonly #writes = new Queue();
 
   constructor(env: Environment) {
     this.#env = env;
@@ -56,8 +58,13 @@ export class SessionManager {
 
   /** The application does not accept the policy with this ETag. */
   async reportPolicyError(etag: string, message: string): Promise<void> {
-    const session = await this.active();
-    if (session?.etag === etag) await this.#store({ ...session, policyError: message });
+    // Read only after earlier writes, so that this cannot undo a logout or a refresh
+    await this.#writes.add(async () => {
+      const session = await this.#env.load();
+      if (session?.state === "ACTIVE" && session.etag === etag) {
+        await this.#write({ ...session, policyError: message });
+      }
+    });
   }
 
   async login(username: string, password: string): Promise<Status> {
@@ -139,7 +146,11 @@ export class SessionManager {
     return session;
   }
 
-  async #store(session: Session): Promise<void> {
+  #store(session: Session): Promise<void> {
+    return this.#writes.add(() => this.#write(session));
+  }
+
+  async #write(session: Session): Promise<void> {
     await this.#env.save(session);
     await this.#env.scheduleExpiry(session.state === "ACTIVE" ? session.expiresAt : null);
   }
