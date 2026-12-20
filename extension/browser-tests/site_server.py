@@ -1,7 +1,7 @@
 """Web sites for the tests. One server answers for every name that ends with .test.
 
 /page loads what its query says: img, fetch, frame and ws name hosts to load from; late
-does so after 5 seconds; loop loads from a new subdomain of the host every time; go
+does so after 8 seconds; loop loads from a new subdomain of the host every time; go
 navigates to a host by script. The page records what worked in window.ok and window.failed.
 """
 import threading
@@ -32,7 +32,8 @@ const actions = {
     document.body.append(frame);
   },
   ws: (host) => new WebSocket(base(host, "ws") + "/socket"),
-  late: (host) => setTimeout(() => img(host), 5000),
+  // Well over the 3 seconds in visits.ts, which start only when the page has finished loading
+  late: (host) => setTimeout(() => img(host), 8000),
   loop: (host) => img(`r${Math.random().toString(36).slice(2)}.${host}`, "loop"),
   go: (host) => { location.href = base(host) + "/page"; },
 };

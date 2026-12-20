@@ -302,7 +302,7 @@ def test_application_not_available(chrome, log_in, installation, site):
     log_in(allow=domains("a.test", "b.test"))
     open_allowed(chrome, site.url("a.test"))
     registered = installation.registered()
-    installation.register(None)
+    installation.register([None] * len(registered))
     try:
         installation.kill()
         page = chrome.open(site.url("b.test"))

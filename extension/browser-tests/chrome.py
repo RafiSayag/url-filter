@@ -103,6 +103,8 @@ class Chrome:
         self.process = start_with_pipes(
             [str(BROWSERS[browser]), "--headless=new", f"--user-data-dir={self.work / 'profile'}", "--no-first-run",
              "--no-default-browser-check", "--remote-debugging-pipe", "--enable-unsafe-extension-debugging",
+             # On Windows, Edge would start itself again, without our pipes
+             "--edge-skip-compat-layer-relaunch",
              *args, "about:blank"],
             child_in, child_out)
         os.close(child_in)
