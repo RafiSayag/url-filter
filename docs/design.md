@@ -341,14 +341,3 @@ variables are only a copy of this data.
 ```
 
 The extension requires Chrome 120 or later.
-
-## 8. To review
-
-Choices made while writing this document that were not discussed before:
-
-1. Errors have a general `code` and a specific `detail`.
-2. The application rejects frames longer than 1 MiB.
-3. A check that takes more than 5 seconds counts as an application failure. This
-   also limits the effect of a very slow regex.
-4. IPv6 addresses are always blocked. IPv4 addresses are compared like names, so a
-   deny list does not stop a blocked site from being opened by its IPv4 address.

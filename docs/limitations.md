@@ -8,6 +8,8 @@ the D3 prototype say so.
 
 - **Other programs.** Only web requests made by pages in Chrome are filtered, not
   other applications or Chrome's own background traffic.
+- **Other browsers.** The filter protects only the browser it is installed in. It has
+  been tested only in Chrome; other Chromium-based browsers are expected to work.
 - **WebRTC.** Direct audio, video and data connections bypass the extension's rules.
 - **Incognito windows**, unless the user enables the extension there.
 - **A user who disables or removes the extension.** Preventing that needs a
@@ -35,9 +37,18 @@ the D3 prototype say so.
 
 - Allowing a shared hosting domain, such as `github.io`, without a `subdomains`
   regex allows every site hosted under it.
-- A badly written regex can be very slow on certain names. This is accepted
-  because names are short (253 characters at most) and policies come from the
-  organization's own server.
+- A badly written regex can be very slow on certain names. A check that takes more
+  than 5 seconds counts as an application failure: the domain stays blocked, and
+  other checks waiting at that moment fail too. This is accepted because names are
+  short (253 characters at most) and policies come from the organization's own server.
+- A policy must fit, together with the rest of the request, in a message of 1 MiB.
+  With a larger one, no domain can be checked, so everything stays blocked.
+
+## IP addresses
+
+- Sites opened by an IPv6 address are always blocked, even with a deny list.
+- IPv4 addresses are compared like names. An allow list can contain them, but only
+  one by one, not as ranges.
 
 ## Effects of deny lists (D7)
 
@@ -45,7 +56,7 @@ the D3 prototype say so.
   and reloads are more noticeable. In the prototype, sites with many advertising
   domains reloaded three times, and still asked for a manual reload.
 - A missing or misspelled domain is allowed, and nobody is told.
-- Opening a blocked site by its IP address can get around the filter. With an
+- Opening a blocked site by its IPv4 address can get around the filter. With an
   allow list, an unlisted address is blocked.
 
 ## Policy integrity
@@ -61,5 +72,6 @@ the D3 prototype say so.
 - A token cannot be cancelled before it expires.
 - A fault in the application, or no access to the web server at login, stops
   browsing.
+- The web server must run on the user's own computer, because its address is fixed.
 - The web server is a mock and uses plain HTTP on localhost. A real product needs
   HTTPS, because the password and the token travel to the server.
