@@ -286,19 +286,29 @@ belongs to the old policy.
 
 ### Chrome rules
 
-| Priority | Rule | Kind | Exists |
-|---|---|---|---|
-| 1 | Block every `http`, `https`, `ws` and `wss` request | Static | Always |
-| 2 | Redirect page visits to the checking page | Dynamic | Always |
-| 3 | Allow the extension's own requests to the web server | Dynamic | Always |
-| 3 | Allow one exact scheme and host | Session | Per approved domain, until cleared |
+For each request, Chrome applies the matching rule with the highest priority number.
+The order in which rules are added does not matter.
+
+| Priority | Rule | Applies to | Kind | Exists |
+|---|---|---|---|---|
+| 3 | Allow the web server's address | Requests made by the extension itself | Dynamic | Always |
+| 3 | Allow one exact scheme and host | All requests | Session | Per approved domain, until cleared |
+| 2 | Redirect to the checking page | Page visits (`http`, `https`) | Dynamic | Always |
+| 1 | Block | All `http`, `https`, `ws` and `wss` requests | Static | Always |
+
+| Request | Matching rules | Result |
+|---|---|---|
+| Extension calls `/login` or `/policy` | 3, 1 | Allowed |
+| User opens an approved domain | 3, 2, 1 | Allowed |
+| User opens any other domain, or the web server's address | 2, 1 | Checking page |
+| Page loads content from a domain that is not approved | 1 | Blocked, then checked |
 
 Approval adds the rules for `http` and `https`, or for `ws` and `wss`, depending on
 the request. `requestDomains` is not used, because it also matches subdomains.
 
 ### Checking a page visit
 
-1. Rule 2 sends the tab to the checking page, with the original address after `#`.
+1. The redirect rule sends the tab to the checking page, with the original address after `#`.
 2. The checking page asks the background to check that address.
 3. `ALLOWED`: the tab continues to the original address. Otherwise the page shows
    the cause:
