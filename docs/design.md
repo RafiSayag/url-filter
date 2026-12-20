@@ -120,8 +120,13 @@ One response per request, either a verdict or an error, never both:
 { "id": 17, "error": { "code": "INVALID_POLICY", "detail": "UNKNOWN_FIELD", "message": "allow[0]: unknown field 'subdomain'" } }
 ```
 
-`verdict` is `ALLOWED` or `BLOCKED`. `id` is `null` when the request's `id` could
-not be read. Programs use `code` and `detail`; `message` is for people.
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | integer or `null` | The request's `id`; `null` if it could not be read |
+| `verdict` | string | `ALLOWED` or `BLOCKED` |
+| `error.code` | string | Error category. Part of the interface |
+| `error.detail` | string | Specific error within the category. Part of the interface |
+| `error.message` | string | Description for display and logs. Its text may change at any time, so callers must not interpret it |
 
 ### Errors
 
