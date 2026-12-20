@@ -18,7 +18,7 @@ fi
 
 mkdir -p "$target/application" "$hosts"
 install -m 755 "$source/url-filter" "$target/application/url-filter"
-cp -r "$source/../extension" "$target/extension"
+cp -r "$source/extension" "$target/extension"
 
 # Tells Chrome where the application is. On Linux, the path must be absolute.
 cat > "$manifest" <<JSON

@@ -230,7 +230,7 @@ bypass the filter.
 |---|---|---|
 | Not logged in, or login expired | All blocked | Please log in |
 | Wrong username or password | All blocked | Login failed |
-| Web server unreachable at login | All blocked | Can't reach the login server, with a retry button |
+| Web server unreachable at login | All blocked | Can't reach the login server. The login form stays open, to try again |
 | Web server unreachable after login | Filtered with the current policy | None, unless a refresh was requested (D9) |
 | Application missing or won't start | All blocked | Filtering application not running |
 | Application crashes mid-session | Approved domains work, new ones are blocked | Same, while the extension tries to restart it |
@@ -241,6 +241,7 @@ bypass the filter.
   separately from verdicts.
 - A login lasts until logout, Chrome closing or token expiry (D9).
 - The token and the policy are held in memory only. The password is never stored.
+- No separate retry button, as planned at first: the login form already does this.
 - The block-all rule needs an exception for the extension's own requests to the
   web server (found in the D3 prototype).
 
@@ -376,6 +377,7 @@ app/         C++ application
 server/      Python web server and its tests
 extension/   TypeScript extension and its tests
 tests/       framing script and end-to-end tests
+install/     install scripts and the users' README
 docs/        design documents
 ```
 
@@ -493,15 +495,16 @@ How to build the packages without relying on locally installed tools.
 | `app` | Ubuntu 24.04 | Builds the Linux, Windows and sanitizer executables |
 | `app-test` | The `app` stage plus Python | Tests the Linux executables, the schema and the web server |
 | `extension` | Official Node.js image | Compiles the extension and tests its logic |
-| `package` | Empty image | Collects one archive for Windows and one for Linux in `dist/` |
+| `packages` | The `app-test` stage | Makes one archive for Windows and one for Linux |
+| Last stage | Empty image | Holds the archives, for copying to `dist/` |
 
 - The container runs the ordinary `cmake` and `npm` commands, which also work
   without it.
 - Base images and libraries have pinned versions. The compilers and CMake are the
   ones in Ubuntu 24.04, which receive only small updates.
 - Executables are linked statically where possible.
-- `package` must use something from `app-test`, such as its test report. Builders
-  skip unused stages, so the tests would otherwise never run.
+- `packages` is based on `app-test`. Builders skip unused stages, so the tests would
+  otherwise never run.
 - Containers are for building only. Chrome and the application run on the real
   machine.
 

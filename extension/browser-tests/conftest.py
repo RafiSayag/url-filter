@@ -5,6 +5,7 @@ import socket
 import subprocess
 import sys
 import winreg
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -102,14 +103,17 @@ class Installation:
     KEY = r"Software\Google\Chrome\NativeMessagingHosts\com.url_filter.app"
 
     def __init__(self, package, home):
-        self.package, self.home = Path(package).resolve(), home
+        with zipfile.ZipFile(Path(package) / "url-filter-windows.zip") as archive:
+            archive.extractall(home / "download")
+        self.script = home / "download" / "url-filter" / "install.ps1"
+        self.home = home
         self.extension = home / "url-filter" / "extension"
         self.executable = home / "url-filter" / "application" / "url-filter.exe"
 
     def run_script(self, *args):
         subprocess.run(
             ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-             str(self.package / "windows" / "install.ps1"), *args],
+             str(self.script), *args],
             env={**os.environ, "USERPROFILE": str(self.home)}, check=True, stdin=subprocess.DEVNULL)
 
     def registered(self):

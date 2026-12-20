@@ -5,10 +5,49 @@ and learning capacity of the candidate.
 The task is to create a URL Filtering service that is accessed through a 
 chrome extension.
 
+## Getting started
+
+You need Windows with Chrome, and WSL with Podman (or Docker) and Python 3.
+
+**The extension blocks every website in its Chrome profile until you log in.** Use a
+separate profile to keep your normal one working.
+
+1. In WSL, in this folder, build and test everything:
+
+   ```
+   podman build --output dist .
+   ```
+
+2. Start the web server and leave it running:
+
+   ```
+   python3 -m venv .venv
+   .venv/bin/pip install -r server/requirements.txt
+   .venv/bin/python server/web_server.py
+   ```
+
+3. Copy `dist/url-filter-windows.zip` to a Windows folder, extract it, and follow the
+   `README.txt` inside.
+4. Log in as one of the [demo users](server/README.md#demo-users). As `student`,
+   `wikipedia.org` opens and `example.org` is blocked.
+
+On Linux, use `dist/url-filter-linux.tar.gz`. Its extension has not been tested in Chrome on
+Linux.
+
+## Documents
+
+| Document | Content |
+|---|---|
+| [docs/design.md](docs/design.md) | How it works: interfaces, states, errors. Start here |
+| [docs/decisions.md](docs/decisions.md) | The options considered, and why each was chosen |
+| [docs/verification.md](docs/verification.md) | What is tested, and how |
+| [docs/limitations.md](docs/limitations.md) | What it does not do |
+| [extension/README.md](extension/README.md), [server/README.md](server/README.md) | Working on each component |
+
 ## Assumptions
 
 * Project is written by a Senior Software Engineer with 15 years of experience.
-* The exerience is mostly in the field of Real-Time Embededd, 
+* The experience is mostly in the field of Real-Time Embedded, 
 and focuses on C++ and python.
 * The experience is pre-AI era, and lacks the experimentation with modern AI 
 tools to implement features.
@@ -20,7 +59,7 @@ tools to implement features.
 target destination is mostly end-users (running on users' computers).
 * Show the initial learning curve for both AI tools 
 and new type of applications.
-* Include all the devlopment cycles, including Design, Implementation, and Verification.
+* Include all the development cycles, including Design, Implementation, and Verification.
 
 
 ## Project Requirements
@@ -39,7 +78,7 @@ locally running application.
 the response will be either BLOCKED or ALLOWED.
 * The project will also include a mock of the Web Server that 
 handles authentication.
-* Extension will likely needed elevated permissions to 
+* Extension will likely need elevated permissions to 
 communicate with application.
 
 ## Current assumptions
@@ -60,7 +99,7 @@ the Web Server in python.
 * Create an initial Claude Code environment on top of a local folder.
 * Create a full design of the entire project. Focus on the defined APIs.
 * Write verification plan for the application.
-    1. Create a set of policies and domains to check agains
+    1. Create a set of policies and domains to check against
     2. Find edge-state cases to test (for example no login, or login failed)
 * Implement and verify the application
 * Implement the Web Server

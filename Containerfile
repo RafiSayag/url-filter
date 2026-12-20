@@ -47,12 +47,26 @@ RUN npm ci --no-fund --no-audit
 COPY extension/ .
 RUN npm run check && npm test && npm run build
 
-# Builders skip stages that the last one does not use. Copying the report makes the
-# tests run, and makes a failing test stop the build.
-FROM scratch AS package
-COPY --from=app-test /test-report.xml /
-COPY --from=app /src/build/linux/url-filter /linux/
-COPY --from=app /src/build/windows/url-filter.exe /windows/
+# One archive for each platform. Based on the test stage, so that a failing test stops the
+# build: builders skip stages that nothing uses.
+FROM app-test AS packages
+COPY install/ /install/
 COPY --from=extension /src/build/extension /extension
-COPY --from=app /licences /licences
-COPY install/ /
+RUN set -e; for platform in windows linux; do \
+      folder=/packages/$platform/url-filter; \
+      mkdir -p $folder /dist; \
+      cp -r /install/$platform/. /install/README.txt /extension /licences $folder/; \
+    done; \
+    cp build/windows/url-filter.exe /packages/windows/url-filter/; \
+    cp build/linux/url-filter /packages/linux/url-filter/; \
+    rm /packages/windows/url-filter/licences/*-linux-only.txt /packages/linux/url-filter/licences/*-windows-only.txt; \
+    python3 -c "from shutil import make_archive as make; \
+make('/dist/url-filter-windows', 'zip', '/packages/windows', 'url-filter'); \
+make('/dist/url-filter-linux', 'gztar', '/packages/linux', 'url-filter')"; \
+    mv /packages/windows/url-filter /dist/windows; \
+    mv /packages/linux/url-filter /dist/linux; \
+    cp /test-report.xml /dist/
+
+# The archives, and their content as plain folders
+FROM scratch
+COPY --from=packages /dist /

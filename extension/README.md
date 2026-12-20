@@ -5,7 +5,8 @@ does not allow. [design.md](../docs/design.md), section 6, describes how.
 
 ## Build
 
-`podman build --output dist .` in the project folder puts it in `dist/extension`.
+`podman build --output dist .` in the project folder puts it in `dist/windows/extension`
+and in the archives.
 
 Without containers, with Node.js 24, in this folder: `npm ci`, then `npm run check`,
 `npm test` and `npm run build`, which puts it in `build/extension`.

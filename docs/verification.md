@@ -103,8 +103,8 @@ the application tests use the same files, so a difference between the two fails.
 Unit tests cover the decisions that do not need Chrome: state changes, when to
 reload, when to clear approvals, and discarding late answers.
 
-Behaviour in Chrome is tested in `extension/browser-tests/`, with the real web server and
-application. The reload count during redirects and after a restart of the background is
+Behaviour in Chrome is tested in `extension/browser-tests/`, with the real web server, and the
+application and extension installed from the Windows archive. The reload count during redirects and after a restart of the background is
 covered by the unit tests only. The list, based on the D3 prototype:
 
 | Situation | Expected |

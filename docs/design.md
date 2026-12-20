@@ -446,7 +446,8 @@ from its folder in `chrome://extensions`.
 }
 ```
 
-The packages also contain `licences/`, with the licences of the libraries that are compiled
+The build makes `url-filter-windows.zip` and `url-filter-linux.tar.gz`, each with the script, the
+application, the extension and a `README.txt` for users. They also contain `licences/`, with the licences of the libraries that are compiled
 into the executables. The build copies them from the sources that it uses.
 
 The extension requires Chrome 120 or later.

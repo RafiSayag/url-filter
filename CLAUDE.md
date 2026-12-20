@@ -1,7 +1,7 @@
 # URL Filtering Service
 
 Interview homework: a Chrome extension that blocks every domain the logged-in
-user's policy does not permit. `README` holds the full requirements and the
+user's policy does not permit. `README.md` holds the full requirements and the
 project steps; read it before design or implementation work.
 
 ## Components
@@ -59,8 +59,8 @@ results are data files in `tests/cases/`.
 - The owner is a senior C++/Python embedded engineer who is new to Chrome
   extensions and AI tools. Explain the extension and TypeScript choices;
   skip the C++ and Python basics.
-- `journal.md` is the owner's dated development log. Do not edit it unless asked.
-- Build and test everything in containers: `podman build --output dist .`
+- Build and test everything in containers: `podman build --output dist .` The result is an
+  archive for each platform, and the same content as folders.
 - Without containers, in `app/`: `cmake --preset linux && cmake --build --preset linux`.
   Other presets: `sanitize`, `windows`.
 - Tests without containers: `python3 -m venv .venv && .venv/bin/pip install -r tests/requirements.txt`,

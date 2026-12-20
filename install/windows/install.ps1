@@ -31,7 +31,7 @@ $application = Join-Path $target 'application'
 New-Item -ItemType Directory -Force $application | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'url-filter.exe') $application
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'com.url_filter.app.json') $application
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\extension') (Join-Path $target 'extension') -Recurse
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'extension') (Join-Path $target 'extension') -Recurse
 
 # Tells Chrome where the application is
 New-Item -Force $key | Out-Null
