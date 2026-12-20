@@ -80,10 +80,8 @@ class Chrome:
                 return reply["result"]
 
     def load_extension(self, path):
-        """Loads a copy, because Chrome should not depend on a network path. Returns the ID."""
-        copy = self.work / "extension"
-        shutil.copytree(path, copy)
-        return self.call("Extensions.loadUnpacked", {"path": str(copy)})["id"]
+        """Returns the extension's ID."""
+        return self.call("Extensions.loadUnpacked", {"path": str(path)})["id"]
 
     def open(self, url):
         page = Page(self, self.call("Target.createTarget", {"url": url})["targetId"])

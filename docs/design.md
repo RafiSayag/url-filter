@@ -309,8 +309,19 @@ Independent of the login state. The connection opens at login and closes at logo
 |---|---|
 | Connection lost | Fails the waiting checks with "application not running", then reconnects after 1, 2, 5 and then every 10 seconds |
 | A check while disconnected | Tries to reconnect at once |
-| No answer within 5 seconds | Treats the connection as lost |
+| Checks are waiting, and no answer to any of them arrives for 5 seconds | Treats the connection as lost |
 | `INVALID_DOMAIN`, `INVALID_REQUEST` or `INTERNAL_ERROR` reply | Keeps that domain blocked and shows the error |
+
+The application answers one request at a time, so the 5 seconds restart with every
+answer. Otherwise, the last checks of a page with many domains could fail while
+everything works.
+
+After each login, new policy and reconnection, the extension checks the domain
+`probe.invalid`. The verdict is ignored: it only shows whether the application runs and
+accepts the policy, without waiting for the user to open a page.
+
+The connection state is `STARTING` until the first answer, then `RUNNING`, or
+`NOT_RUNNING` after a loss until the next answer.
 
 Only `ALLOWED` and `BLOCKED` are remembered. Errors are asked again next time.
 An answer that arrives after a logout or a policy change is discarded, because it
@@ -390,9 +401,16 @@ variables are only a copy of this data.
 
 ## 7. Installation
 
+The scripts in `install/` install for the current user, without administrator rights.
+They copy the files and register the application. The user then loads the extension
+from its folder in `chrome://extensions`.
+
 | Item | Windows | Linux |
 |---|---|---|
+| Script | `install.ps1`, `-Uninstall` to remove | `install.sh`, `--uninstall` to remove |
+| Folder, with `application` and `extension` in it | `%USERPROFILE%\url-filter` | `~/.local/share/url-filter` |
 | Application manifest | Next to the executable | `~/.config/google-chrome/NativeMessagingHosts/` |
+| Path in the manifest | Relative to the manifest | Absolute, as Chrome requires there |
 | Registration | Registry key `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.url_filter.app` | The manifest's location |
 
 ```json

@@ -1,19 +1,20 @@
 // The login: who is logged in, with which policy, and until when.
 // Does not use Chrome directly, so that it can be tested on its own.
 
-import type { LogoutReason, RefreshResult, Reply, Status } from "./messages.ts";
+import type { LogoutReason, RefreshResult, Status } from "./messages.ts";
 import type { LoginResult, PolicyResult } from "./server.ts";
 
-export type Session =
-  | { state: "LOGGED_OUT"; reason?: LogoutReason }
-  | {
-      state: "ACTIVE";
-      username: string;
-      token: string;
-      expiresAt: number; // milliseconds, like Date.now()
-      policy: object; // passed on to the application, never looked into
-      etag: string;
-    };
+export interface ActiveSession {
+  state: "ACTIVE";
+  username: string;
+  token: string;
+  expiresAt: number; // milliseconds, like Date.now()
+  policy: object; // passed on to the application, never looked into
+  etag: string;
+  policyError?: string; // the application does not accept this policy
+}
+
+export type Session = { state: "LOGGED_OUT"; reason?: LogoutReason } | ActiveSession;
 
 /** Everything the session needs from outside. */
 export interface Environment {
@@ -40,7 +41,23 @@ export class SessionManager {
   async status(): Promise<Status> {
     const session = await this.#current();
     if (this.#loggingIn) return { state: "LOGGING_IN" };
-    return session.state === "ACTIVE" ? { state: "ACTIVE", username: session.username } : session;
+    if (session.state !== "ACTIVE") return session;
+    const { username, policyError } = session;
+    return policyError === undefined
+      ? { state: "ACTIVE", username }
+      : { state: "POLICY_ERROR", username, message: policyError };
+  }
+
+  /** The login, if there is one. */
+  async active(): Promise<ActiveSession | undefined> {
+    const session = await this.#current();
+    return session.state === "ACTIVE" ? session : undefined;
+  }
+
+  /** The application does not accept the policy with this ETag. */
+  async reportPolicyError(etag: string, message: string): Promise<void> {
+    const session = await this.active();
+    if (session?.etag === etag) await this.#store({ ...session, policyError: message });
   }
 
   async login(username: string, password: string): Promise<Status> {
@@ -80,7 +97,7 @@ export class SessionManager {
     return this.#end();
   }
 
-  async refresh(): Promise<Reply> {
+  async refresh(): Promise<{ status: Status; refresh?: RefreshResult }> {
     const session = await this.#current();
     if (session.state !== "ACTIVE") return { status: await this.status() };
 
@@ -90,7 +107,8 @@ export class SessionManager {
 
     let refresh: RefreshResult;
     if (result.kind === "policy") {
-      await this.#store({ ...session, policy: result.policy, etag: result.etag });
+      const { policyError: _, ...rest } = session;
+      await this.#store({ ...rest, policy: result.policy, etag: result.etag });
       refresh = "UPDATED";
     } else if (result.kind === "unchanged") {
       refresh = "UNCHANGED";

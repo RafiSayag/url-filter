@@ -46,3 +46,4 @@ COPY --from=app-test /test-report.xml /
 COPY --from=app /src/build/linux/url-filter /linux/
 COPY --from=app /src/build/windows/url-filter.exe /windows/
 COPY --from=extension /src/build/extension /extension
+COPY install/ /

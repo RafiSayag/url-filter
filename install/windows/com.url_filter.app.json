@@ -1,0 +1,7 @@
+{
+  "name": "com.url_filter.app",
+  "description": "URL filtering application",
+  "path": "url-filter.exe",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://dnnlnagmhdjbhcloacbiabhlgnnleppd/"]
+}

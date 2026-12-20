@@ -1,6 +1,6 @@
 // The window behind the extension's button. Shows the status and sends requests.
 
-import type { LogoutReason, RefreshResult, Reply, Request, Status } from "./messages.ts";
+import type { Changed, LogoutReason, RefreshResult, Reply, Request } from "./messages.ts";
 
 const REASONS: Record<LogoutReason, string> = {
   INVALID_CREDENTIALS: "Login failed: wrong username or password.",
@@ -25,37 +25,64 @@ function element<T extends HTMLElement>(id: string): T {
 const form = element<HTMLFormElement>("login");
 const username = element<HTMLInputElement>("username");
 const password = element<HTMLInputElement>("password");
-const account = element("account");
 const refreshButton = element<HTMLButtonElement>("refresh");
-const message = element("message");
 
-function show(status: Status, text = ""): void {
+/** A problem that blocks all traffic although the user is logged in. */
+function problemOf({ status, application }: Reply): string {
+  if (status.state === "POLICY_ERROR") return `Policy error, everything is blocked: ${status.message}`;
+  if (status.state === "ACTIVE" && application === "NOT_RUNNING") {
+    return "Filtering application not running. New sites are blocked.";
+  }
+  return "";
+}
+
+function show(reply: Reply): void {
+  const { status } = reply;
   form.hidden = status.state !== "LOGGED_OUT";
-  account.hidden = status.state !== "ACTIVE";
-  if (status.state === "ACTIVE") element("user").textContent = status.username;
-  if (status.state === "LOGGING_IN") text = "Logging in...";
-  if (status.state === "LOGGED_OUT" && status.reason) text = REASONS[status.reason];
-  message.textContent = text;
+  element("progress").hidden = status.state !== "LOGGING_IN";
+  element("account").hidden = !("username" in status);
+  if ("username" in status) element("user").textContent = status.username;
+  element("problem").textContent = problemOf(reply);
 }
 
-async function send(request: Request): Promise<void> {
+async function send(request: Request): Promise<Reply> {
   const reply: Reply = await chrome.runtime.sendMessage(request);
-  show(reply.status, reply.refresh && REFRESH_RESULTS[reply.refresh]);
+  show(reply);
+  return reply;
 }
 
-form.addEventListener("submit", (event) => {
+/** Shows the result of something that the user did. */
+function showResult({ status, refresh }: Reply): void {
+  let text = "";
+  if (status.state === "LOGGED_OUT" && status.reason) text = REASONS[status.reason];
+  else if (refresh) text = REFRESH_RESULTS[refresh];
+  element("message").textContent = text;
+}
+
+form.addEventListener("submit", async (event) => {
   event.preventDefault(); // the form checks that both fields are filled in
-  show({ state: "LOGGING_IN" });
-  void send({ type: "login", username: username.value, password: password.value });
+  const request: Request = { type: "login", username: username.value, password: password.value };
   password.value = "";
+  element("message").textContent = "";
+  showResult(await send(request));
 });
 
-element("logout").addEventListener("click", () => void send({ type: "logout" }));
+element("logout").addEventListener("click", async () => showResult(await send({ type: "logout" })));
 
 refreshButton.addEventListener("click", async () => {
   refreshButton.disabled = true;
-  await send({ type: "refresh" });
+  showResult(await send({ type: "refresh" }));
   refreshButton.disabled = false;
 });
 
-void send({ type: "status" });
+chrome.runtime.onMessage.addListener((message: Changed) => {
+  if (message.type === "changed") void update();
+});
+
+/** Shows the current status. A login can also end without the user, such as when it expires. */
+async function update(): Promise<void> {
+  const reply = await send({ type: "status" });
+  if (reply.status.state === "LOGGED_OUT") showResult(reply);
+}
+
+void update();

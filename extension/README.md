@@ -1,7 +1,7 @@
 # Chrome extension
 
-So far: login, fetching and refreshing the policy, logout and expiry. **It does not
-filter anything yet.** The connection to the application and the blocking come next.
+So far: login, policy, logout, expiry and the connection to the application. **It does
+not filter anything yet.** The blocking comes next.
 
 ## Build
 
@@ -13,14 +13,16 @@ Without containers, with Node.js 24, in this folder: `npm ci`, then `npm run che
 ## Try it
 
 1. Start the [web server](../server/README.md).
-2. Copy the extension to a Windows folder, in PowerShell:
+2. Install the application and the extension, in PowerShell:
 
    ```
-   robocopy "\\wsl.localhost\Ubuntu\home\rafi\url-filter\dist\extension" "$HOME\url-filter-extension" /MIR
+   powershell -ExecutionPolicy Bypass -File "\\wsl.localhost\Ubuntu\home\rafi\url-filter\dist\windows\install.ps1"
    ```
 
 3. In `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and select
-   that folder. After copying a new version, press the reload button there.
+   the folder that the script names. After installing a new version, press the reload
+   button there. To install while logged in, log out first: a running application cannot
+   be replaced.
 4. Click the extension's button and log in as one of the demo users.
 
 ## Code
@@ -29,6 +31,8 @@ Without containers, with Node.js 24, in this folder: `npm ci`, then `npm run che
 |---|---|
 | `background.ts` | Entry point: connects the parts to Chrome |
 | `session.ts` | Login, refresh, logout and expiry. Does not use Chrome directly |
+| `application.ts` | The connection to the application: requests, timeout, reconnecting |
+| `filter.ts` | Answers whether a domain is allowed, from the session and the application |
 | `server.ts` | The two requests to the web server |
 | `messages.ts` | Types of the messages between the popup and the background |
 | `popup.ts` | The window behind the extension's button |
@@ -39,9 +43,11 @@ it would only be needed to package the extension outside the Chrome Web Store.
 
 ## Browser tests
 
-`browser-tests/` runs the built extension in a temporary Chrome profile, with the real web
-server. With Windows Python, after installing `tests/requirements.txt`:
+`browser-tests/` installs the result of the container build in a temporary folder and runs
+it in a temporary Chrome profile, with the real web server on a free port. It registers
+its own copy of the application with Chrome while it runs, and then puts your registration
+back. With Windows Python, after installing `tests/requirements.txt`:
 
 ```
-python -m pytest extension/browser-tests --extension dist/extension
+python -m pytest extension/browser-tests --package dist
 ```

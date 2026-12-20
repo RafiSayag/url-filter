@@ -39,4 +39,4 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r tests/requirements.txt
       - run: python -m pytest -q tests server/tests --app dist/windows/url-filter.exe
-      - run: python -m pytest -q extension/browser-tests --extension dist/extension
+      - run: python -m pytest -q extension/browser-tests --package dist
