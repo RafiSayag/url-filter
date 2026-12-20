@@ -5,7 +5,7 @@ Checks logins and hands out policies. The interface is in
 
 ## Run
 
-In WSL, in the project folder:
+In the project folder (on Windows, use `python` and `.venv\Scripts\`):
 
 ```
 python3 -m venv .venv

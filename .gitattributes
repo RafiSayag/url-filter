@@ -1,0 +1,3 @@
+# The same line endings everywhere: the container build uses these files on Linux, also
+# when they were checked out on Windows.
+* text=auto eol=lf

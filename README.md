@@ -27,18 +27,21 @@ flowchart LR
 
 ## Getting started
 
-You need Windows with Chrome, and WSL with Podman (or Docker) and Python 3.
+You need Windows or Linux with Chrome, Podman or Docker, and Python 3.
 
 **The extension blocks every website in its Chrome profile until you log in.** Use a
 separate profile to keep your normal one working.
 
-1. In WSL, in this folder, build and test everything:
+1. In this folder, build and test everything:
 
    ```
    podman build --output dist .
    ```
 
-2. Start the web server and leave it running:
+   With Docker: `docker build -f Containerfile --output dist .`
+
+2. Start the web server and leave it running. On Windows, use `python` instead of `python3`, and
+   `.venv\Scripts\` instead of `.venv/bin/`:
 
    ```
    python3 -m venv .venv
@@ -46,13 +49,14 @@ separate profile to keep your normal one working.
    .venv/bin/python server/web_server.py
    ```
 
-3. Copy `dist/url-filter-windows.zip` to a Windows folder, extract it, and follow the
+3. Extract `dist/url-filter-windows.zip` or `dist/url-filter-linux.tar.gz`, and follow the
    `README.txt` inside.
 4. Log in as one of the [demo users](server/README.md#demo-users). As `student`,
    `wikipedia.org` opens and `example.org` is blocked.
 
-On Linux, use `dist/url-filter-linux.tar.gz`. Its extension has not been tested in Chrome on
-Linux.
+Tested so far: the build on Linux, including WSL, and the extension in Chrome on Windows. The
+build on Windows without WSL and the extension in Chrome on Linux should work, but have not
+been tried.
 
 ## Documents
 
