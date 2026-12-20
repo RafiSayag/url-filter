@@ -13,9 +13,10 @@ application comes first and is covered in most detail.
 
 | Build | Runs in | Purpose |
 |---|---|---|
-| Linux | Container and WSL | Main test run |
+| Linux | Container, WSL and GitHub Actions | Main test run |
 | Linux with sanitizers | Container and WSL | Finds memory errors and undefined behaviour |
 | Windows | Windows, here and in GitHub Actions | Tests the executable that users get |
+| Linux and Windows, built without containers | GitHub Actions | Shows that the project builds with each system's own tools |
 
 ## 2. Test case files
 
@@ -104,7 +105,8 @@ Unit tests cover the decisions that do not need Chrome: state changes, when to
 reload, when to clear approvals, and discarding late answers.
 
 Behaviour in Chrome is tested in `extension/browser-tests/`, with the real web server, and the
-application and extension installed from the Windows archive. The reload count during redirects and after a restart of the background is
+application and extension installed from the archive for that system. GitHub Actions runs it on
+Windows and Linux. The reload count during redirects and after a restart of the background is
 covered by the unit tests only. The list, based on the D3 prototype:
 
 | Situation | Expected |

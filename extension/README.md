@@ -54,7 +54,7 @@ it would only be needed to package the extension outside the Chrome Web Store.
 `browser-tests/` installs the result of the container build in a temporary folder and runs
 it in a temporary Chrome profile, with the real web server on a free port. It registers
 its own copy of the application with Chrome while it runs, and then puts your registration
-back. With Windows Python, after installing `tests/requirements.txt`:
+back. It works on Windows and Linux. After installing `tests/requirements.txt`:
 
 ```
 python -m pytest extension/browser-tests --package dist

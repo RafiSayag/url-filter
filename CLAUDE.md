@@ -62,7 +62,7 @@ results are data files in `tests/cases/`.
 - Build and test everything in containers: `podman build --output dist .` The result is an
   archive for each platform, and the same content as folders.
 - Without containers, in `app/`: `cmake --preset linux && cmake --build --preset linux`.
-  Other presets: `sanitize`, `windows`.
+  Other presets: `sanitize`, `windows` (from Linux), `windows-native` (on Windows).
 - Tests without containers: `python3 -m venv .venv && .venv/bin/pip install -r tests/requirements.txt`,
   then `.venv/bin/python -m pytest tests server/tests --app build/linux/url-filter`.
 - Try the application by hand, one JSON request per line:
@@ -71,7 +71,7 @@ results are data files in `tests/cases/`.
   `server/README.md`.
 - Extension: see `extension/README.md`. Logic that does not need Chrome stays free of the
   `chrome` API, so that Node can test it.
-- Browser tests need Windows Python and Chrome:
+- Browser tests need Python and Chrome, on Windows or Linux:
   `python -m pytest extension/browser-tests --package dist`
-- GitHub Actions runs the container build on every push, then the tests against the
-  Windows executable and the browser tests.
+- GitHub Actions runs the container build on every push. Then a Linux and a Windows machine
+  each build without containers and run all tests, including the browser tests.

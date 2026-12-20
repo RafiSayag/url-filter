@@ -54,9 +54,9 @@ separate profile to keep your normal one working.
 4. Log in as one of the [demo users](server/README.md#demo-users). As `student`,
    `wikipedia.org` opens and `example.org` is blocked.
 
-Tested so far: the build on Linux, including WSL, and the extension in Chrome on Windows. The
-build on Windows without WSL and the extension in Chrome on Linux should work, but have not
-been tried.
+GitHub Actions builds and tests everything on both Linux and Windows, including the extension in
+Chrome. Its Windows machine builds without containers, so the container build on Windows has
+been tried only inside WSL.
 
 ## Documents
 

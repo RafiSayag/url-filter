@@ -320,7 +320,7 @@ platforms. The initial version will probably include at least Linux and Windows.
 |---|---|---|
 | Build system | CMake | Makefile: platform differences maintained by hand |
 | Linux compiler | GCC | |
-| Windows compiler | MinGW-w64, run from WSL | MSVC: a second build environment. Can be added later through CMake |
+| Windows compiler | MinGW-w64, run from Linux or on Windows | MSVC: a second build environment. Can be added later through CMake |
 | JSON | `nlohmann/json` | Own parser: needless work and risk |
 | Regex | PCRE2 ([D5](#d5-domain-and-subdomain-matching)) | `std::regex`: crashes and exponential time. Others are compared in D5 |
 | Tests | pytest, through the framing script ([D1](#d1-extension-to-application-transport)) | GoogleTest: unnecessary for a small program whose behaviour is all visible in its input and output |
@@ -508,10 +508,14 @@ How to build the packages without relying on locally installed tools.
 - Containers are for building only. Chrome and the application run on the real
   machine.
 
-**GitHub Actions** runs on every push: a Linux job runs the `Containerfile` and
-saves the archives, then a Windows job runs the same tests against the Windows
-executable and the browser tests, which a Linux container cannot do. Archives are published as a GitHub
-Release when the owner chooses to make a version.
+**GitHub Actions** runs on every push:
+
+1. A Linux job runs the `Containerfile` and saves the archives.
+2. A Linux and a Windows machine each build the project with their own tools, test that build
+   and the executable from the archive, and run the browser tests with the installed archive.
+
+The second step does not use containers, because GitHub's Windows machines cannot run Linux
+ones. Archives are published as a GitHub Release when the owner chooses to make a version.
 
 **Not now:** storing the container image in GitHub's registry. Anyone can recreate
 it, and users need the archives. Reconsider if builds are slow.
