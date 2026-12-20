@@ -38,6 +38,19 @@ confirmed by testing.
   because names are short (253 characters at most) and policies come from the
   organization's own server.
 
+## Effects of deny lists (D7)
+
+- Users visit more new domains than with an allow list, so the first-use checks
+  and reloads are more noticeable.
+- A missing or misspelled domain is allowed, and nobody is told.
+- Opening a blocked site by its IP address can get around the filter. With an
+  allow list, an unlisted address is blocked.
+
+## Policy integrity
+
+- The policy is not signed. A skilled user could alter it between the web server
+  and the application.
+
 ## Effects of the login and policy API (D6, D9)
 
 - A policy changed on the server takes effect only when the user presses "Refresh

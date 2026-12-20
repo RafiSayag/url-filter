@@ -18,7 +18,9 @@ domain is used in a session. See D3 in `docs/decisions.md`.
 
 ## Rules
 
-- Block by default: anything not explicitly permitted is `BLOCKED`.
+- All traffic is blocked until login. The policy then decides for each domain.
+- A policy has either an `allow` or a `deny` list, never both, and is strictly
+  validated (D7).
 - Fail closed: on any fault, block and show the actual cause (D6).
 - Policies work at the domain level only, never on paths or query strings.
 - A policy entry is a plain domain plus an optional regex for the subdomain part

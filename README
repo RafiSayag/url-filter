@@ -28,10 +28,11 @@ and new type of applications.
 * Write an application that connects to an organization and 
 performs URL Filtering for the end-user.
 * The end-user will install a Chrome Extension that will block all traffic 
-not explicitly permitted.
+until the user logs in, and then apply the user's policy.
 * The extension will communicate with a web server and authenticate using a Username and Password.
 * Upon authentication, the extension will receive a policy for this specific user.
-* The policy describes the domains permitted to the user.
+* The policy describes either the domains permitted to the user or the domains 
+blocked for the user.
 * The extension will verify every domain access against a 
 locally running application.
 * The application will receive in every request the Policy and a Domain, and 

@@ -17,7 +17,7 @@ decision.
 | [D4](#d4-content-loaded-from-other-domains) | Content loaded from other domains | Decided | Check every domain |
 | [D5](#d5-domain-and-subdomain-matching) | Domain and subdomain matching | Decided | Plain domain plus a regex for subdomains |
 | [D6](#d6-failure-behaviour) | Failure behaviour | Decided | Fail closed, with the actual cause shown |
-| [D7](#d7-policy-format) | Policy format | Open | JSON allow list |
+| [D7](#d7-policy-format) | Policy format | Decided | JSON with either an allow or a deny list, strictly validated |
 | [D8](#d8-build-and-test-tools) | Build and test tools | Open | Depends on D1 and D2 |
 | [D9](#d9-login-and-policy-api) | Login and policy API | Decided | Login returns a JWT, which then fetches the policy |
 
@@ -135,8 +135,8 @@ An allowed page often loads scripts and images from other domains, such as CDNs.
 
 | Option | For | Against |
 |---|---|---|
-| A. Check every domain | Matches "block all traffic not explicitly permitted" | Allowed sites can look broken until their CDN domains are in the policy |
-| B. Check only the site the user opens | Allowed sites work normally | Looser than the README; unlisted domains still receive traffic |
+| A. Check every domain | Every domain is subject to the policy, in both allow and deny mode (D7) | Allowed sites can look broken until their CDN domains are in the policy |
+| B. Check only the site the user opens | Allowed sites work normally | Domains the policy blocks still receive traffic |
 
 **Recommendation:** A. The extension should show which domains were blocked on
 the current page, so that a policy is easy to correct.
@@ -225,15 +225,16 @@ bypass the filter.
 
 ## D7. Policy format
 
-**Status:** Open
+**Status:** Decided
 
 | Option | For | Against |
 |---|---|---|
 | A. JSON allow list | Easy to produce in Python and extend through the version field; the extension only passes it on (D3) | Needs a JSON library in C++ |
 | B. Plain text, one pattern per line | Trivial to parse | No room for metadata or versioning |
 | C. JSON with allow and deny lists | Can express exceptions | Needs precedence rules; a D5 regex can already exclude subdomains |
+| D. JSON with either an allow or a deny list, never both | An organization can work with a white-list or a black-list; no precedence rules | Deny mode needs more checks, and its mistakes allow instead of block |
 
-**Recommendation:** A. For example:
+**Recommendation:** D, proposed by the owner. An allow list looks like this:
 
 ```json
 {
@@ -244,6 +245,33 @@ bypass the filter.
   ]
 }
 ```
+
+**Decision (2026-12-20):** D. All traffic is blocked until login; the policy then
+decides for each domain. A policy contains exactly one of `allow` or `deny`, with
+entries as defined in [D5](#d5-domain-and-subdomain-matching).
+
+| | Domain is listed | Domain is not listed |
+|---|---|---|
+| `allow` | `ALLOWED` | `BLOCKED` |
+| `deny` | `BLOCKED` | `ALLOWED` |
+
+Validation is strict. A lenient parser would read the typo `subdomain` as "no
+`subdomains`", which matches every subdomain.
+
+| Case | Result |
+|---|---|
+| Unknown field | Invalid policy |
+| Missing or unsupported `version` | Invalid policy |
+| Both `allow` and `deny`, or neither | Invalid policy |
+| `domain` empty, or containing a scheme, path, port or `*` | Invalid policy |
+| Invalid `subdomains` regex | Invalid policy |
+| Empty `allow` list | Valid: nothing is permitted |
+| Empty `deny` list | Valid: everything is permitted |
+
+An invalid policy blocks everything and shows the reason ([D6](#d6-failure-behaviour)).
+
+**Left out:** the username and expiry (the JWT covers them), and a signature on
+the policy (a user able to alter it could also disable the extension).
 
 ## D8. Build and test tools
 
