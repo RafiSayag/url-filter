@@ -30,7 +30,8 @@ the D3 prototype say so.
 - The first visit to a domain in a session is slightly delayed by the "checking" page.
 - A page that uses new domains is briefly incomplete, then reloads by itself.
 - If the automatic reload limit is reached, or the page is the result of a form, the user
-  must reload the page.
+  must reload the page. The same goes for a very busy computer, where the answer for a new
+  domain can come more than 3 seconds after the page has loaded.
 - A page from a site's service worker, or from memory after a logout, can be visible for a
   moment before the checking page replaces it.
 - Submitting a form to a domain that has not been checked yet loses the form data
