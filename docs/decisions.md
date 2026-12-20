@@ -12,7 +12,7 @@ decision.
 | # | Question | Status | Recommended / decided |
 |---|---|---|---|
 | [D1](#d1-extension-to-application-transport) | Extension to application transport | Decided | Native messaging only, replaceable transport |
-| [D2](#d2-where-the-application-runs) | Where the application runs | Open | Windows, portable code |
+| [D2](#d2-where-the-application-runs) | Where the application runs | Decided | Windows, portable code |
 | [D3](#d3-how-the-extension-blocks-traffic) | How the extension blocks traffic | Open | Block-all rule plus a "checking" page |
 | [D4](#d4-content-loaded-from-other-domains) | Content loaded from other domains | Open | Check every domain |
 | [D5](#d5-meaning-of--in-patterns) | Meaning of `*` in patterns | Open | Subdomains only |
@@ -54,7 +54,7 @@ itself starts the registered program.
 
 ## D2. Where the application runs
 
-**Status:** Open
+**Status:** Decided
 
 Chrome is installed on Windows; the repository and `g++` are in WSL.
 
@@ -65,6 +65,10 @@ Chrome is installed on Windows; the repository and `g++` are in WSL.
 | C. Linux only, with Chrome installed in WSL | One platform, simple install | Not tested in the Windows Chrome most users have |
 
 **Recommendation:** A. The README targets software running on end-users' computers.
+
+**Decision (2026-12-20):** A, a native Windows program with portable code.
+Testing will be done mostly in Chrome on Windows. Building for more than one
+platform is a requirement on [D8](#d8-build-and-test-tools).
 
 ## D3. How the extension blocks traffic
 
@@ -157,6 +161,9 @@ in", "application not running") instead of a plain "blocked".
 
 **Status:** Open. Options to be compared once D1 and D2 are decided, since they
 determine the C++ toolchain.
+
+**Requirement from D2:** the application must support being built for multiple
+platforms. The initial version will probably include at least Linux and Windows.
 
 ## Template
 
