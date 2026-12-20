@@ -1,7 +1,7 @@
 # URL Filtering Service
 
 Interview homework: a Chrome extension that blocks every domain the logged-in
-user's policy does not permit. `README.md` holds the full requirements and the
+user's policy does not permit. `docs/project.md` holds the full requirements and the
 project steps; read it before design or implementation work.
 
 ## Components
@@ -53,7 +53,7 @@ results are data files in `tests/cases/`.
 
 - The repository lives in WSL (Ubuntu 24.04). Run Git, builds and tests inside
   WSL, not with Windows tools.
-- Follow the README's order: design (APIs first), verification plan,
+- Follow the order in `docs/project.md`: design (APIs first), verification plan,
   application, web server, extension.
 - Implement and verify each component before starting the next.
 - The owner is a senior C++/Python embedded engineer who is new to Chrome

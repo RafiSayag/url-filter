@@ -53,7 +53,7 @@ Chrome is installed on Windows; the repository and `g++` are in WSL.
 | B. Linux program inside WSL, reached through a `wsl.exe` wrapper | Uses the current toolchain | Works only on machines with WSL; more moving parts at run time |
 | C. Linux only, with Chrome installed in WSL | One platform, simple install | Not tested in the Windows Chrome most users have |
 
-**Recommendation:** A. The README targets software running on end-users' computers.
+**Recommendation:** A. The [assignment](project.md) targets software running on end-users' computers.
 
 **Decision (2026-12-20):** A, a native Windows program with portable code.
 Testing will be done mostly in Chrome on Windows. Building for more than one
@@ -72,7 +72,7 @@ reserved for extensions installed by an organization's policy, and even then
 | Option | For | Against |
 |---|---|---|
 | A. Block everything by rule. Send page visits to an extension "checking" page, which asks the application and, if `ALLOWED`, adds a temporary allow rule and continues | Blocks by default; the application makes every verdict; installs like any extension | Short delay on the first visit; content from a new domain is blocked the first time, so the page must be reloaded after approval |
-| B. Convert the policy directly into browser rules | Fastest and simplest | Bypasses the application, which the README requires |
+| B. Convert the policy directly into browser rules | Fastest and simplest | Bypasses the application, which the [assignment](project.md) requires |
 | C. Install by organization policy and use `webRequestBlocking` | Sees every request | Still cannot wait for the application; needs a managed browser |
 
 **Recommendation:** A.
