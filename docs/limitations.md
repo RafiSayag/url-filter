@@ -40,11 +40,10 @@ the D3 prototype say so.
 
 - Allowing a shared hosting domain, such as `github.io`, without a `subdomains`
   regex allows every site hosted under it.
-- A badly written regex, for example with repeats nested more than about 12 deep, can
-  be very slow. A check that takes more
-  than 5 seconds counts as an application failure: the domain stays blocked, and
-  other checks waiting at that moment fail too. This is accepted because names are
-  short (253 characters at most) and policies come from the organization's own server.
+- A badly written regex can need too many steps for some domains. Those domains are
+  blocked with an error, unless an entry before it in the list already matched.
+- The step limit is per regex, so a policy with very many slow regexes for the same domain
+  can still take more than 5 seconds. That counts as an application failure.
 - A policy must fit, together with the rest of the request, in a message of 1 MiB.
   With a larger one, no domain can be checked, so everything stays blocked.
 

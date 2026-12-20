@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "error.hpp"
+
 namespace {
 
 constexpr std::size_t kMaxName = 253;
@@ -26,7 +28,14 @@ bool matches(const Entry& entry, std::string_view name) {
         if (name[dot] != '.' || name.substr(dot + 1) != entry.domain) return false;
         subdomain = name.substr(0, dot);
     }
-    return !entry.subdomains || std::regex_match(subdomain.begin(), subdomain.end(), *entry.subdomains);
+    if (!entry.subdomains) return true;
+    try {
+        return entry.subdomains->matches(subdomain);
+    } catch (const RegexError& error) {
+        // Not a policy error: the same regex can work for other domains
+        throw RequestError("INTERNAL_ERROR", "REGEX_FAILED",
+                           "the regex of " + quoted(entry.domain) + " cannot be used for this domain: " + error.what());
+    }
 }
 
 }  // namespace
@@ -49,11 +58,6 @@ std::optional<std::string> normalizeDomain(std::string_view name) {
     }
     if (label == 0) return std::nullopt;
     return result;
-}
-
-std::regex compileSubdomains(const std::string& text) {
-    if (text.size() > kMaxRegex) throw std::regex_error(std::regex_constants::error_complexity);
-    return std::regex(text, std::regex::ECMAScript | std::regex::icase);
 }
 
 Verdict evaluate(const Policy& policy, std::string_view domain) {

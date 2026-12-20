@@ -26,7 +26,7 @@
           "subdomains": {
             "type": "string",
             "maxLength": 1000,
-            "description": "Regex (ECMAScript) for the whole subdomain part. Leave out for the domain and all its subdomains."
+            "description": "Regex (PCRE2) for the whole subdomain part. Leave out for the domain and all its subdomains."
           }
         },
         "required": ["domain"],

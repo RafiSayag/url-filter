@@ -15,6 +15,14 @@ RUN for preset in linux sanitize windows; do \
       cmake --preset $preset && cmake --build --preset $preset --parallel || exit 1; \
     done
 
+# Licences of everything that is compiled into the executables
+RUN mkdir /licences \
+ && cp ../build/linux/_deps/json-src/LICENSE.MIT /licences/nlohmann-json.txt \
+ && cp ../build/linux/_deps/pcre2-src/LICENCE.md /licences/pcre2.txt \
+ && cp /usr/share/doc/libc6-dev/copyright /licences/glibc-linux-only.txt \
+ && cp /usr/share/doc/libstdc++-13-dev/copyright /licences/gcc-runtime.txt \
+ && cp /usr/share/doc/mingw-w64-x86-64-dev/copyright /licences/mingw-w64-windows-only.txt
+
 # Tests of the Linux executables, the policy schema and the web server
 FROM app AS app-test
 RUN apt-get update \
@@ -46,4 +54,5 @@ COPY --from=app-test /test-report.xml /
 COPY --from=app /src/build/linux/url-filter /linux/
 COPY --from=app /src/build/windows/url-filter.exe /windows/
 COPY --from=extension /src/build/extension /extension
+COPY --from=app /licences /licences
 COPY install/ /

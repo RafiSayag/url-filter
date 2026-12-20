@@ -36,13 +36,10 @@ Entry parseEntry(const json& value, const std::string& where) {
     Entry entry{std::move(*normalized), std::nullopt};
     if (subdomains != value.end()) {
         const auto& regexText = subdomains->get_ref<const std::string&>();
-        if (regexText.size() > kMaxRegex) {
-            fail("BAD_REGEX", where + ": the regex is longer than " + std::to_string(kMaxRegex) + " characters");
-        }
         try {
-            entry.subdomains = compileSubdomains(regexText);
-        } catch (const std::regex_error&) {
-            std::string message = where + ": " + quoted(regexText) + " is not a valid regex";
+            entry.subdomains.emplace(regexText);
+        } catch (const RegexError& error) {
+            std::string message = where + ": " + quoted(regexText) + " is not a valid regex: " + error.what();
             if (regexText == "*") message += "; use '.*' for any subdomain";
             fail("BAD_REGEX", message);
         }

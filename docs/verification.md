@@ -69,13 +69,15 @@ These need exact bytes or process control, so they are written as code:
 ### Speed
 
 Up to 100 checks with a policy of 1000 regex entries. The time is reported, not
-judged. First results: 34 ms per check on Linux and 70 ms on Windows, most of it for
-reading the policy again in every request.
+judged. Results with PCRE2: about 3 ms per check on Linux and 5.4 ms on
+Windows, with the policy read again in every request.
 
 ### Hostile input
 
 Very long texts, deeply nested JSON, and the longest and most nested regexes that are
-accepted must give a reply, not a crash. Very slow regexes are a known limitation.
+accepted must give a reply, not a crash. Regexes that take exponential time must be
+stopped well before the extension's limit of 5 seconds, and must not affect other domains.
+Ordinary regexes must stay within the step limit for the longest names.
 
 ## 4. Policy schema
 

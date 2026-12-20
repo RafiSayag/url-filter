@@ -182,17 +182,31 @@ is matched against the regex:
 | `"(www)?"` | match | match | no match |
 
 - A domain is `ALLOWED` if any entry matches.
-- The regex must match the entire subdomain part (`std::regex_match`). For the
+- The regex must match the entire subdomain part on its own, not just a part of it. For the
   domain itself, that part is the empty string.
 - Without `subdomains`, the entry covers the domain and all its subdomains.
 - An invalid regex makes the whole policy invalid; entries are never skipped
   silently. `*` alone is an invalid regex, and the error should suggest `.*`.
 - Upper and lower case are equivalent, and a trailing dot is ignored.
 - International names are compared in their encoded form (`xn--...`).
-- A regex has at most 1000 characters. `std::regex` crashes the application on very
-  long or deeply nested ones, which the tests showed.
-- The engine is `std::regex` with its default ECMAScript syntax, so no extra
-  library is needed. Exclusions are possible: `(?!ads$).*`.
+- The engine is PCRE2, with Perl syntax. Exclusions are possible: `(?!ads$).*`.
+- A regex has at most 1000 characters, and matching it takes at most 20,000 steps. If
+  one domain needs more, that domain is blocked with an error; other domains are not
+  affected.
+
+**Regex library, changed on 2026-12-20:** the first choice was `std::regex`, which needs no
+library. Testing showed that it crashes on long or deeply nested regexes, and can take
+exponential time, which stopped every other check as well.
+
+| Option | Result |
+|---|---|
+| `std::regex` | Crashes unless the length is limited; exponential time |
+| Boost.Regex, header-only | No crash. Has a step limit, but it grows with the regex: `a?` repeated 333 times took 25 seconds or more. Its setting for a maximum does not cover that part |
+| RE2 | Always fast, but has no lookaheads, so `(?!ads$).*` would not work. Also needs Abseil |
+| **PCRE2** | No crash. With our step limit, the slowest regex found took 70 ms |
+
+PCRE2 is a C library, used only in `regex.cpp`. The executables became about half
+the size, and checks with large policies about ten times faster.
 
 ## D6. Failure behaviour
 
@@ -307,7 +321,7 @@ platforms. The initial version will probably include at least Linux and Windows.
 | Linux compiler | GCC | |
 | Windows compiler | MinGW-w64, run from WSL | MSVC: a second build environment. Can be added later through CMake |
 | JSON | `nlohmann/json` | Own parser: needless work and risk |
-| Regex | `std::regex` ([D5](#d5-domain-and-subdomain-matching)) | |
+| Regex | PCRE2 ([D5](#d5-domain-and-subdomain-matching)) | `std::regex`: crashes and exponential time. Others are compared in D5 |
 | Tests | pytest, through the framing script ([D1](#d1-extension-to-application-transport)) | GoogleTest: unnecessary for a small program whose behaviour is all visible in its input and output |
 
 - The same tests run against the Linux and the Windows executables, and on a

@@ -84,7 +84,7 @@ Exactly one of `allow` or `deny`.
 | `version` | integer | yes | Must be `1` |
 | `allow` or `deny` | array of entries | exactly one | May be empty |
 | `domain` | string | yes | Plain domain name |
-| `subdomains` | string | no | Regex for the whole subdomain part, at most 1000 characters. Left out: the domain and all its subdomains |
+| `subdomains` | string | no | Regex (PCRE2) for the whole subdomain part, at most 1000 characters. Left out: the domain and all its subdomains |
 
 ## 4. Application interface (native messaging)
 
@@ -141,7 +141,8 @@ One response per request, either a verdict or an error, never both:
 | | `BAD_FIELD` | Wrong type, or an entry without `domain` |
 | | `BAD_DOMAIN` | An entry's `domain` is not a plain domain name |
 | | `BAD_REGEX` | An entry's `subdomains` is not a valid regex, or is longer than 1000 characters |
-| `INTERNAL_ERROR` | `UNEXPECTED` | Anything else |
+| `INTERNAL_ERROR` | `REGEX_FAILED` | A valid regex needs too many steps for this domain |
+| | `UNEXPECTED` | Anything else |
 
 The request is checked in this order: JSON, request fields, policy, domain. Within
 the policy: `version`, unknown fields, the number of lists, entries.
@@ -173,7 +174,7 @@ Requests are handled one at a time, in order.
    followed by the entry's domain. What comes before that is the subdomain part,
    which is empty when the names are equal.
 4. If the entry has `subdomains`, the regex must match the whole subdomain part,
-   ignoring case.
+   ignoring case. Matching stops with `REGEX_FAILED` after 20,000 steps.
 5. The domain is listed if any entry applies and matches.
 
 | Policy list | Listed | Not listed |
@@ -422,5 +423,8 @@ from its folder in `chrome://extensions`.
   "allowed_origins": ["chrome-extension://<extension ID>/"]
 }
 ```
+
+The packages also contain `licences/`, with the licences of the libraries that are compiled
+into the executables. The build copies them from the sources that it uses.
 
 The extension requires Chrome 120 or later.

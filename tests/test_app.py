@@ -165,38 +165,59 @@ def test_deeply_nested_json(app):
     assert error_of(app.receive()) == ("INVALID_POLICY", "BAD_FIELD")
 
 
-# std::regex runs out of stack on long or deeply nested regexes, hence the limit
 REGEX_LIMIT = 1000
-NESTED = {
-    "open groups": lambda n: "(" * n,
-    "nested groups": lambda n: "(" * (n // 2) + ")" * (n // 2),
-    "nested repeats": lambda n: "(" * (n // 3) + ")*" * (n // 3),
-    "nested choices": lambda n: "(a|" * (n // 4) + ")" * (n // 4),
-    "long": lambda n: "a" * n,
-    "large counts": lambda n: "(((a{999}){999}){999})",
+HOSTILE = {
+    "open groups": "(" * 1000,
+    "nested groups": "(" * 500 + ")" * 500,
+    "nested repeats": "(" * 333 + ")*" * 333,
+    "nested repeats of a letter": "(" * 80 + "a" + ")*" * 80 + "-",
+    "nested choices": "(a|" * 250 + ")" * 250,
+    "long": "a" * 1000,
+    "large counts": "(((a{999}){999}){999})",
+    "optional letters": "a?" * 333 + "a" * 333,
+    "many wildcards": ".*" * 499 + "-",
+    "overlapping choices": "(a|aa)+-",
+    "repeated repeats": "((a*)*)*-",
+    "back references": r"(.*)(.*)(.*)(.*)\1\2\3\4-",
+    "endless recursion": "(?R)",
+    "recursion": "a*(?R)?-",
 }
+LONGEST = ".".join(["a" * 62 + "-", "a" * 63, "a" * 63, "a" * 49, "example.com"])
 
 
-@pytest.mark.parametrize("shape", NESTED)
-def test_hostile_regex_within_the_limit(app, shape):
-    regex = NESTED[shape](REGEX_LIMIT)
-    assert len(regex) <= REGEX_LIMIT
-    policy = {"version": 1, "allow": [{"domain": "example.com", "subdomains": regex}]}
-    longest = ".".join(["a" * 63] * 3 + ["a" * 49, "example.com"])
-    assert len(longest) == 253
-    domains = ["example.com", "www.example.com", longest]
-    if shape == "nested repeats":
-        # Matching takes exponential time, a known limitation. Only check that the regex is
-        # read without a crash, by asking about a domain that it does not apply to.
-        domains = ["example.org"]
-    for domain in domains:
+@pytest.mark.parametrize("shape", HOSTILE)
+def test_hostile_regex(app, shape):
+    assert len(HOSTILE[shape]) <= REGEX_LIMIT and len(LONGEST) == 253
+    policy = {"version": 1, "deny": [{"domain": "example.com", "subdomains": HOSTILE[shape]}]}
+    for domain in ["example.com", "www.example.com", LONGEST]:
+        start = time.perf_counter()
         reply = app.ask(policy, domain)
-        assert "verdict" in reply or error_of(reply) == ("INVALID_POLICY", "BAD_REGEX")
+        assert time.perf_counter() - start < 2.5, "must stay well below the extension's limit of 5 seconds"
+        assert "verdict" in reply or error_of(reply) in [("INVALID_POLICY", "BAD_REGEX"),
+                                                         ("INTERNAL_ERROR", "REGEX_FAILED")]
+
+
+def test_too_many_steps_affects_only_that_domain(app):
+    policy = {"version": 1, "deny": [{"domain": "example.com", "subdomains": "((a*)*)*-"}]}
+    reply = app.ask(policy, LONGEST)
+    assert error_of(reply) == ("INTERNAL_ERROR", "REGEX_FAILED")
+    assert "'example.com'" in reply["error"]["message"]
+    assert app.ask(policy, "www.example.com")["verdict"] == "ALLOWED"
+    assert app.ask(policy, "example.org")["verdict"] == "ALLOWED"
+
+
+@pytest.mark.parametrize("regex, longest_matches", [
+    (".*", True), ("(?!ads$).*", True), ("www|api|cdn[0-9]+", False), ("([a-z0-9-]+\\.)*[a-z0-9-]+", True),
+    (".*a.*a.*", True), ("[a-z]+\\.[a-z]+", False),
+])
+def test_ordinary_regexes_stay_within_the_steps(app, regex, longest_matches):
+    policy = {"version": 1, "allow": [{"domain": "example.com", "subdomains": regex}]}
+    assert app.ask(policy, LONGEST)["verdict"] == ("ALLOWED" if longest_matches else "BLOCKED")
 
 
 @pytest.mark.parametrize("length", [REGEX_LIMIT + 1, 500000])
 def test_too_long_regex(app, length):
-    policy = {"version": 1, "allow": [{"domain": "example.com", "subdomains": "(" * length}]}
+    policy = {"version": 1, "allow": [{"domain": "example.com", "subdomains": "a" * length}]}
     assert error_of(app.ask(policy, "www.example.com")) == ("INVALID_POLICY", "BAD_REGEX")
 
 
