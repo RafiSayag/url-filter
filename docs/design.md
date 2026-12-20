@@ -84,7 +84,7 @@ Exactly one of `allow` or `deny`.
 | `version` | integer | yes | Must be `1` |
 | `allow` or `deny` | array of entries | exactly one | May be empty |
 | `domain` | string | yes | Plain domain name |
-| `subdomains` | string | no | Regex for the whole subdomain part. Left out: the domain and all its subdomains |
+| `subdomains` | string | no | Regex for the whole subdomain part, at most 1000 characters. Left out: the domain and all its subdomains |
 
 ## 4. Application interface (native messaging)
 
@@ -141,7 +141,7 @@ One response per request, either a verdict or an error, never both:
 | | `REPEATED_FIELD` | The same field twice in the policy or an entry |
 | | `BAD_FIELD` | Wrong type, or an entry without `domain` |
 | | `BAD_DOMAIN` | An entry's `domain` is not a plain domain name |
-| | `BAD_REGEX` | An entry's `subdomains` is not a valid regex |
+| | `BAD_REGEX` | An entry's `subdomains` is not a valid regex, or is longer than 1000 characters |
 | `INTERNAL_ERROR` | `UNEXPECTED` | Anything else |
 
 The request is checked in this order: JSON, request fields, policy, domain. Within
@@ -190,8 +190,8 @@ so they give `INVALID_DOMAIN` and stay blocked in both modes.
 | Layer | Responsibility | Depends on |
 |---|---|---|
 | Transport | Frames on stdin/stdout | Nothing |
-| Message handling | JSON request to JSON response | Matching |
-| Matching | Policy validation, `(policy, domain) -> verdict` | Nothing |
+| Message handling | JSON request to JSON response, including reading and validating the policy | Matching |
+| Matching | Valid domains and regexes, `(policy, domain) -> verdict` | Nothing |
 
 ## 5. Web server interface
 

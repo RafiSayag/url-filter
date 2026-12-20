@@ -189,6 +189,8 @@ is matched against the regex:
   silently. `*` alone is an invalid regex, and the error should suggest `.*`.
 - Upper and lower case are equivalent, and a trailing dot is ignored.
 - International names are compared in their encoded form (`xn--...`).
+- A regex has at most 1000 characters. `std::regex` crashes the application on very
+  long or deeply nested ones, which the tests showed.
 - The engine is `std::regex` with its default ECMAScript syntax, so no extra
   library is needed. Exclusions are possible: `(?!ads$).*`.
 
@@ -474,7 +476,8 @@ How to build the packages without relying on locally installed tools.
 
 - The container runs the ordinary `cmake` and `npm` commands, which also work
   without it.
-- Base images and libraries have pinned versions.
+- Base images and libraries have pinned versions. The compilers and CMake are the
+  ones in Ubuntu 24.04, which receive only small updates.
 - Executables are linked statically where possible.
 - `package` must use something from `app-test`, such as its test report. Builders
   skip unused stages, so the tests would otherwise never run.

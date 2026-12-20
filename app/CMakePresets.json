@@ -1,0 +1,27 @@
+{
+  "version": 5,
+  "configurePresets": [
+    {
+      "name": "linux",
+      "binaryDir": "${sourceDir}/../build/linux",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "CMAKE_COMPILE_WARNING_AS_ERROR": "ON" }
+    },
+    {
+      "name": "sanitize",
+      "inherits": "linux",
+      "binaryDir": "${sourceDir}/../build/sanitize",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "URL_FILTER_SANITIZE": "ON" }
+    },
+    {
+      "name": "windows",
+      "inherits": "linux",
+      "binaryDir": "${sourceDir}/../build/windows",
+      "toolchainFile": "${sourceDir}/cmake/mingw-w64.cmake"
+    }
+  ],
+  "buildPresets": [
+    { "name": "linux", "configurePreset": "linux" },
+    { "name": "sanitize", "configurePreset": "sanitize" },
+    { "name": "windows", "configurePreset": "windows" }
+  ]
+}

@@ -40,7 +40,8 @@ the D3 prototype say so.
 
 - Allowing a shared hosting domain, such as `github.io`, without a `subdomains`
   regex allows every site hosted under it.
-- A badly written regex can be very slow on certain names. A check that takes more
+- A badly written regex, for example with repeats nested more than about 12 deep, can
+  be very slow. A check that takes more
   than 5 seconds counts as an application failure: the domain stays blocked, and
   other checks waiting at that moment fail too. This is accepted because names are
   short (253 characters at most) and policies come from the organization's own server.

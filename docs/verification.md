@@ -69,8 +69,14 @@ These need exact bytes or process control, so they are written as code:
 
 ### Speed
 
-1000 checks on one connection, with a policy of 1000 entries. The time is reported,
-not judged, until there is a measured basis for a limit.
+Up to 100 checks with a policy of 1000 regex entries. The time is reported, not
+judged. First results: 34 ms per check on Linux and 70 ms on Windows, most of it for
+reading the policy again in every request.
+
+### Hostile input
+
+Very long texts, deeply nested JSON, and the longest and most nested regexes that are
+accepted must give a reply, not a crash. Very slow regexes are a known limitation.
 
 ## 4. Policy schema
 

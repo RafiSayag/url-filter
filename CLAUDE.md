@@ -60,6 +60,12 @@ results are data files in `tests/cases/`.
   extensions and AI tools. Explain the extension and TypeScript choices;
   skip the C++ and Python basics.
 - `journal.md` is the owner's dated development log. Do not edit it unless asked.
-- Schema tests: `python3 -m venv .venv && .venv/bin/pip install -r tests/requirements.txt`,
-  then `.venv/bin/python -m pytest tests`.
-- Add build and run commands to this file once they exist.
+- Build and test everything in containers: `podman build --output dist .`
+- Without containers, in `app/`: `cmake --preset linux && cmake --build --preset linux`.
+  Other presets: `sanitize`, `windows`.
+- Tests without containers: `python3 -m venv .venv && .venv/bin/pip install -r tests/requirements.txt`,
+  then `.venv/bin/python -m pytest tests --app build/linux/url-filter`.
+- Try the application by hand, one JSON request per line:
+  `python3 tests/native_client.py dist/linux/url-filter`
+- GitHub Actions runs the container build on every push, then the tests against the
+  Windows executable.
