@@ -142,6 +142,9 @@ The request is checked in this order: JSON, request fields, policy, domain. The
 whole policy is validated before matching, so a faulty entry is reported even when
 an earlier entry matches.
 
+`nlohmann/json` silently keeps the last of two repeated fields by default, so the
+application must check for them itself.
+
 ### Process behaviour
 
 | Event | Application does |
@@ -349,6 +352,3 @@ Choices made while writing this document that were not discussed before:
    also limits the effect of a very slow regex.
 4. IPv6 addresses are always blocked. IPv4 addresses are compared like names, so a
    deny list does not stop a blocked site from being opened by its IPv4 address.
-5. A repeated field, such as two `allow` lists, is an error, in line with the strict
-   validation in D7. `nlohmann/json` silently keeps the last one by default, so the
-   application must check for this itself.
