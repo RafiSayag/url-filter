@@ -191,7 +191,8 @@ so they give `INVALID_DOMAIN` and stay blocked in both modes.
 |---|---|---|
 | Transport | Frames on stdin/stdout | Nothing |
 | Message handling | JSON request to JSON response, including reading and validating the policy | Matching |
-| Matching | Valid domains and regexes, `(policy, domain) -> verdict` | Nothing |
+| Matching | Valid domains, `(policy, domain) -> verdict` | Regex |
+| Regex | Compiling and matching one regex, with the step limit | PCRE2 |
 
 ## 5. Web server interface
 

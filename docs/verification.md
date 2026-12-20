@@ -1,8 +1,7 @@
 # Verification Plan
 
 How we show that the product does what [design.md](design.md) says. The
-application comes first and is covered in detail. The web server and extension
-sections list what must be covered, and are refined when those parts are built.
+application comes first and is covered in most detail.
 
 ## 1. Approach
 
@@ -16,7 +15,7 @@ sections list what must be covered, and are refined when those parts are built.
 |---|---|---|
 | Linux | Container and WSL | Main test run |
 | Linux with sanitizers | Container and WSL | Finds memory errors and undefined behaviour |
-| Windows | WSL, and a Windows machine in GitHub Actions | Tests the executable that users get |
+| Windows | Windows, here and in GitHub Actions | Tests the executable that users get |
 
 ## 2. Test case files
 
@@ -105,7 +104,8 @@ Unit tests cover the decisions that do not need Chrome: state changes, when to
 reload, when to clear approvals, and discarding late answers.
 
 Behaviour in Chrome is tested in `extension/browser-tests/`, with the real web server and
-application. The list, based on the D3 prototype:
+application. The reload count during redirects and after a restart of the background is
+covered by the unit tests only. The list, based on the D3 prototype:
 
 | Situation | Expected |
 |---|---|
