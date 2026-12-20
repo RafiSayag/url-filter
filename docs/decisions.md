@@ -13,7 +13,7 @@ decision.
 |---|---|---|---|
 | [D1](#d1-extension-to-application-transport) | Extension to application transport | Decided | Native messaging only, replaceable transport |
 | [D2](#d2-where-the-application-runs) | Where the application runs | Decided | Windows, portable code |
-| [D3](#d3-how-the-extension-blocks-traffic) | How the extension blocks traffic | Decided, prototype pending | Block-all rule, ask on first use, reload |
+| [D3](#d3-how-the-extension-blocks-traffic) | How the extension blocks traffic | Decided | Block-all rule, ask on first use, reload |
 | [D4](#d4-content-loaded-from-other-domains) | Content loaded from other domains | Decided | Check every domain |
 | [D5](#d5-domain-and-subdomain-matching) | Domain and subdomain matching | Decided | Plain domain plus a regex for subdomains |
 | [D6](#d6-failure-behaviour) | Failure behaviour | Decided | Fail closed, with the actual cause shown |
@@ -75,7 +75,7 @@ platform is a requirement on [D8](#d8-build-and-test-tools).
 
 ## D3. How the extension blocks traffic
 
-**Status:** Decided, subject to a prototype of the block, ask and reload cycle
+**Status:** Decided, and confirmed by a [prototype](../prototypes/d3-block-ask-reload/README.md)
 
 **Constraint:** current Chrome extensions (Manifest V3) cannot pause a request
 while they wait for the application. The `webRequestBlocking` permission is
@@ -94,7 +94,8 @@ reserved for extensions installed by an organization's policy, and even then
 **Consequences of A**
 
 - Allow rules act as a verdict cache. Clear them on logout and on policy change.
-- Chrome allows up to 5000 session rules, which limits the cache size.
+- Chrome allows up to 5000 session rules. Each approved domain needs two, so the
+  cache holds about 2500 domains.
 - "Verify every domain access" becomes "verify each domain the first time it is
   accessed in a session".
 
@@ -126,6 +127,16 @@ server to the application and never looks inside.
   Chrome needed the verdict.
 - Checking the policy's exact domains at login, to avoid first-use delays: ties
   the extension to the policy's structure.
+
+**Prototype findings (2026-12-20)**
+
+- The cycle works, including the reload limit and the late "Reload" button.
+- The block-all rule also stops the extension's own requests. One rule exempts
+  requests that the extension itself makes to the web server.
+- Allow rules must match the exact scheme and host. Chrome's `requestDomains`
+  condition would also approve subdomains that were never checked.
+- With a deny list, sites with many advertising domains (bbc.com, ynet.co.il)
+  reached the limit of three reloads.
 
 Known gaps are listed in [limitations.md](limitations.md).
 
@@ -222,8 +233,8 @@ bypass the filter.
   separately from verdicts.
 - A login lasts until logout, Chrome closing or token expiry (D9).
 - The token and the policy are held in memory only. The password is never stored.
-- To confirm in the D3 prototype: the block-all rule does not stop the
-  extension's own requests to the web server.
+- The block-all rule needs an exception for the extension's own requests to the
+  web server (found in the D3 prototype).
 
 ## D7. Policy format
 

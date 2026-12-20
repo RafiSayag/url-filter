@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "URL Filter - D3 prototype",
+  "version": "0.0.1",
+  "description": "Throwaway prototype of the block, ask and reload cycle.",
+  "minimum_chrome_version": "120",
+  "permissions": ["declarativeNetRequest", "webRequest", "webNavigation", "storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html" },
+  "declarative_net_request": {
+    "rule_resources": [{ "id": "block_all", "enabled": true, "path": "block_all.json" }]
+  },
+  "web_accessible_resources": [{ "resources": ["checking.html"], "matches": ["<all_urls>"] }]
+}

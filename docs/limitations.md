@@ -1,8 +1,8 @@
 # Known Limitations
 
 What the product does not do, or does imperfectly, by design. The reasons are in
-[decisions.md](decisions.md). These come from the design and have not yet been
-confirmed by testing.
+[decisions.md](decisions.md). Most come from the design; those measured in
+the D3 prototype say so.
 
 ## Not covered by the filter
 
@@ -19,11 +19,12 @@ confirmed by testing.
 - The first visit to a domain in a session is slightly delayed by the "checking" page.
 - A page that uses new domains is briefly incomplete, then reloads by itself.
 - If the automatic reload limit is reached, the user must reload the page.
-- Submitting a form to a domain that has not been checked yet loses the form data.
+- Submitting a form to a domain that has not been checked yet loses the form data
+  (confirmed in the prototype).
 - A verdict is reused until logout or a policy change. The application is not
   asked again for every request.
-- Chrome allows up to 5000 session rules, which limits how many approved domains
-  can be remembered.
+- About 2500 approved domains can be remembered, because Chrome allows up to 5000
+  session rules and each domain needs two.
 
 ## Effects of checking every domain (D4)
 
@@ -41,7 +42,8 @@ confirmed by testing.
 ## Effects of deny lists (D7)
 
 - Users visit more new domains than with an allow list, so the first-use checks
-  and reloads are more noticeable.
+  and reloads are more noticeable. In the prototype, sites with many advertising
+  domains reloaded three times, and still asked for a manual reload.
 - A missing or misspelled domain is allowed, and nobody is told.
 - Opening a blocked site by its IP address can get around the filter. With an
   allow list, an unlisted address is blocked.
