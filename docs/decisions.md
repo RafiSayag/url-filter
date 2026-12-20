@@ -520,7 +520,9 @@ How to build the packages without relying on locally installed tools.
    and the executable from the archive, and run the browser tests with the installed archive.
 
 The second step does not use containers, because GitHub's Windows machines cannot run Linux
-ones. Archives are published as a GitHub Release when the owner chooses to make a version.
+ones. When the owner chooses to make a version, pushing a tag such as
+`v1.0.0` publishes the tested archives as a GitHub Release. The tag must match the version in the
+extension's manifest.
 
 **Not now:** storing the container image in GitHub's registry. Anyone can recreate
 it, and users need the archives. Reconsider if builds are slow.

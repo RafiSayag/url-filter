@@ -75,3 +75,5 @@ results are data files in `tests/cases/`.
   `python -m pytest extension/browser-tests --package dist [--browser edge]`
 - GitHub Actions runs the container build on every push. Then a Linux and a Windows machine
   each build without containers and run all tests, including the browser tests.
+- To release: set the version in `extension/static/manifest.json`, push, and after GitHub passes,
+  push the tag `v<version>`. Only when the owner asks.

@@ -72,3 +72,33 @@ jobs:
           sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
       - name: Test in Edge
         run: python -m pytest -q extension/browser-tests --package dist --browser edge
+
+  # Pushing a tag such as v1.0.0 publishes the tested archives
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(unzip -p dist/url-filter-windows.zip url-filter/extension/manifest.json | jq -r .version)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "The extension has version $version"; exit 1; }
+          cat > notes.md <<END
+          Blocks all web traffic in Chrome or Edge until you log in, and then every domain that your policy does not allow.
+
+          1. Download the archive for your system, extract it to a folder where it can stay, and follow the README.txt inside.
+          2. Logging in needs the demonstration web server, which is not in the archives. It is in the source code below, and [server/README.md](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/server/README.md) describes how to run it and lists the demo users.
+
+          Once the extension is loaded, its browser profile opens no website until you log in.
+          END
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "URL Filter $version" --notes-file notes.md dist/url-filter-windows.zip dist/url-filter-linux.tar.gz

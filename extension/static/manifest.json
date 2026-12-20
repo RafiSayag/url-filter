@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "URL Filter",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Filters web traffic according to the policy of the logged-in user.",
   "minimum_chrome_version": "120",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4nEtYjyZfIe9DM1L/wScq6Tx7Yw2GM0e2RmartVWoLWzfk4ovpo0Pm+J/P0kgxGfqSale9PmcUW1EPLQQJNKjPS7JmwonbzUhh4ESSLSkOLgPfSkmxROXnBVA/yB+jcKbF5+C0HUvQCR1XDwHZAQDksuvmbQQzTHAx1ODCBinHJG5OXdal53VhJtXVxAtU+QtFpbDJL2e0eelflORMxU+JlC6InKTSe+RlxREBXvetRT9Et7DzEsKXO09rkKl10uYIco6hn4b4KaZrOcC083NHqOiVz6lNmy6Yi8QHJCfydnOq40dKJz00svykpOiSveAFj2yqDjdB/S6btz2/1mXwIDAQAB",

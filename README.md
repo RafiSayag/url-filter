@@ -27,12 +27,15 @@ flowchart LR
 
 ## Getting started
 
-You need Windows or Linux with Chrome or Edge, Podman or Docker, and Python 3.
+You need Windows or Linux with Chrome or Edge, and Python 3. Podman or Docker is needed only to
+build the project yourself.
 
 **The extension blocks every website in its browser profile until you log in.** Use a
 separate profile to keep your normal one working.
 
-1. In this folder, build and test everything:
+1. Download the archive for your system from the
+   [latest release](https://github.com/RafiSayag/url-filter/releases/latest). Or, in this folder,
+   build and test everything, which puts the archives in `dist`:
 
    ```
    podman build --output dist .
@@ -40,7 +43,7 @@ separate profile to keep your normal one working.
 
    With Docker: `docker build -f Containerfile --output dist .`
 
-2. Start the web server and leave it running. On Windows, use `python` instead of `python3`, and
+2. In a copy of this project, start the web server and leave it running. On Windows, use `python` instead of `python3`, and
    `.venv\Scripts\` instead of `.venv/bin/`:
 
    ```
@@ -49,7 +52,7 @@ separate profile to keep your normal one working.
    .venv/bin/python server/web_server.py
    ```
 
-3. Extract `dist/url-filter-windows.zip` or `dist/url-filter-linux.tar.gz` to a folder where it can
+3. Extract `url-filter-windows.zip` or `url-filter-linux.tar.gz` to a folder where it can
    stay, and follow the `README.txt` inside. If you built in WSL, extract it to a Windows folder.
 4. Log in as one of the [demo users](server/README.md#demo-users). As `student`,
    `wikipedia.org` opens and `example.org` is blocked.
