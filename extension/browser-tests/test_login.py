@@ -16,6 +16,10 @@ def test_extension_id_is_fixed(extension_id):
     assert extension_id == EXTENSION_ID
 
 
+def test_popup_shows_the_version(popup):
+    assert popup.text("version") == "Version " + popup.page.eval("chrome.runtime.getManifest().version")
+
+
 def test_login_and_logout(logged_in):
     assert logged_in.text("user") == "student"
     session = stored(logged_in)

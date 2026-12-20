@@ -50,6 +50,18 @@ def test_everything_is_blocked_before_login(chrome, popup, server, site):
     page.wait_for_title("page")  # continues by itself
 
 
+def test_page_from_before_the_extension(chrome, server, installation, site):
+    """When Chrome starts, it can open the first page before it has loaded the extension."""
+    server.set_policy(allow=domains("a.test"))
+    pages = [open_allowed(chrome, site.url(host)) for host in ("a.test", "b.test")]
+    popup = Popup(chrome, chrome.load_extension(installation.extension))
+    for page in pages:
+        page.wait_for_title("Please log in")
+    popup.login("student", "student-demo")
+    pages[0].wait_for_title("page")
+    pages[1].wait_for_title("Blocked by policy")
+
+
 def test_blocked_page(chrome, log_in, site):
     log_in(allow=domains("a.test"))
     page = chrome.open(site.url("b.test"))
@@ -302,6 +314,17 @@ def test_application_not_available(chrome, log_in, installation, site):
 
 
 # Restarts
+
+def test_restart_of_the_background_leaves_open_pages(chrome, extension_id, log_in, site):
+    popup = log_in(allow=domains("a.test"))
+    page = open_allowed(chrome, site.url("a.test"))
+    popup.click("logout")
+    popup.expect("login")
+    chrome.restart_background(extension_id)
+    popup.page.eval("chrome.runtime.sendMessage({type: 'status'})")
+    time.sleep(1)
+    assert page.eval("document.title") == "page"
+
 
 def test_restart_of_the_background_keeps_approvals(chrome, extension_id, log_in, site):
     log_in(allow=domains("a.test", "b.test"))

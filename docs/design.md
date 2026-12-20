@@ -359,6 +359,11 @@ Chrome can also show a page without a request that a rule could stop: from memor
 Back button, or from the site's service worker. So whenever a tab shows a page whose domain is
 not approved, the background sends the tab to the checking page.
 
+When Chrome starts, it can open the first pages before it has loaded the extension. The
+background therefore starts together with Chrome and does the same with every tab that is
+already open. This also happens when the extension is installed, but not when Chrome only
+restarts the background: pages that were open at a logout stay visible.
+
 ### Checking a page visit
 
 1. The redirect rule sends the tab to the checking page, with the original address after `?`. Chrome

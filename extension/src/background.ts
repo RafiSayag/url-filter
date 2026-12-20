@@ -14,6 +14,7 @@ const EXPIRY_ALARM = "expiry";
 const APPLICATION = "com.url_filter.app";
 const CHECKING_PAGE = chrome.runtime.getURL("checking.html");
 const VISIT_KEY = "visit:";
+const STARTED_KEY = "started";
 
 const session = new SessionManager({
   load: async () => (await chrome.storage.session.get<{ session?: Session }>("session")).session,
@@ -79,7 +80,27 @@ const ready = (async () => {
     if (key.startsWith(VISIT_KEY)) visits.restore(Number(key.slice(VISIT_KEY.length)), visit as Visit);
   }
   void filter.sessionChanged();
+
+  // Chrome can open pages before it has loaded the extension. This storage is empty when Chrome
+  // has just started, or the extension was just installed, but not when only we were restarted.
+  if (!(await chrome.storage.session.get(STARTED_KEY))[STARTED_KEY]) {
+    await chrome.storage.session.set({ [STARTED_KEY]: true });
+    for (const tab of await chrome.tabs.query({})) {
+      if (tab.id !== undefined && tab.url !== undefined) await ensureApproved(tab.id, tab.url);
+    }
+  }
 })();
+
+// Chrome starts us only for events that we listen to. The work is done above.
+chrome.runtime.onStartup.addListener(() => {});
+chrome.runtime.onInstalled.addListener(() => {});
+
+/** Sends a tab that shows a page of a domain that is not approved to the checking page. */
+async function ensureApproved(tabId: number, url: string): Promise<void> {
+  if (!/^https?:/.test(url) || filter.isApproved(url)) return;
+  visits.continueVisit(tabId);
+  await chrome.tabs.update(tabId, { url: `${CHECKING_PAGE}?${url}` }).catch(() => {}); // the tab may be gone
+}
 
 function notifyPages(what: Changed["what"]): void {
   // Fails if no page is open, which is fine
@@ -182,10 +203,7 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
 
   // Chrome can show a page without a request that the rules could stop: from memory with the
   // Back button, or from the site's service worker.
-  if (/^https?:/.test(url) && !filter.isApproved(url)) {
-    visits.continueVisit(tabId);
-    await chrome.tabs.update(tabId, { url: `${CHECKING_PAGE}?${url}` }).catch(() => {});
-  }
+  await ensureApproved(tabId, url);
 });
 
 chrome.webNavigation.onCompleted.addListener(async ({ frameId, tabId }) => {

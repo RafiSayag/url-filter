@@ -13,6 +13,9 @@ the D3 prototype say so.
 - **Other Chrome profiles.** The extension must be installed in each profile.
 - **Pages that are already open.** After a logout or a policy change they stay
   visible; only their new requests are affected.
+- **The first moments after Chrome starts.** Chrome can open a page before it has loaded the
+  extension. The page is replaced as soon as the extension runs, but it can be visible for a
+  moment, and its first requests are sent.
 - **WebRTC.** Direct audio, video and data connections bypass the extension's rules.
 - **Incognito windows**, unless the user enables the extension there.
 - **A user who disables or removes the extension.** Preventing that needs a

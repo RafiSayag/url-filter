@@ -126,6 +126,7 @@ application. The list, based on the D3 prototype:
 | Domain approved in one tab | Opens in another tab without a new check |
 | Chrome stops and restarts the background code | Login, approvals and reload counts are kept |
 | Address with a username, such as `http://approved.test@other.test/` | Judged by the real host |
+| Page that was opened before Chrome loaded the extension | Replaced by the checking page |
 | Back button, or a site's service worker, after logout | "Please log in" |
 | Page that is the result of a form | Never reloaded automatically |
 | The web server's address, opened by the user or by a page | Filtered like any other |
@@ -137,7 +138,8 @@ installation through `chrome://extensions`:
 
 | Steps | Expected | Result |
 |---|---|---|
-| Log in, open an allowed site, close all Chrome windows, start Chrome again with that site as the first page | Logged out; "Please log in" instead of the site | Not checked yet |
+| Log in, open an allowed site, close all Chrome windows, start Chrome again with that site as the first page | Logged out; the site is replaced by "Please log in" | Open. A first try on 2026-12-20 was probably made with an old copy of the extension |
+| Then press F5 on that page | "Please log in" | Open |
 
 ## 7. Not verified
 

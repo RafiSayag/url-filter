@@ -23,6 +23,8 @@ function element<T extends HTMLElement>(id: string): T {
   return found as T;
 }
 
+element("version").textContent = `Version ${chrome.runtime.getManifest().version}`;
+
 const form = element<HTMLFormElement>("login");
 const username = element<HTMLInputElement>("username");
 const password = element<HTMLInputElement>("password");
