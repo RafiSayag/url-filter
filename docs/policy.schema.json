@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "URL filter policy",
+  "description": "See section 3 of design.md. The application is the authority on validity: a schema cannot detect repeated fields or an invalid regex.",
+  "type": "object",
+  "properties": {
+    "version": { "const": 1 },
+    "allow": { "$ref": "#/$defs/entries", "description": "Only the listed domains are allowed." },
+    "deny": { "$ref": "#/$defs/entries", "description": "Only the listed domains are blocked." }
+  },
+  "required": ["version"],
+  "oneOf": [{ "required": ["allow"] }, { "required": ["deny"] }],
+  "additionalProperties": false,
+  "$defs": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Plain domain name, without scheme, port, path or '*'.",
+            "$comment": "At most 253 characters, labels of 1 to 63, optional trailing dot. The last group is a strict end of string: in some regex engines '$' also matches before a final newline.",
+            "pattern": "^(?=.{1,253}\\.?$)[A-Za-z0-9_-]{1,63}(\\.[A-Za-z0-9_-]{1,63})*\\.?(?![\\s\\S])"
+          },
+          "subdomains": {
+            "type": "string",
+            "description": "Regex (ECMAScript) for the whole subdomain part. Leave out for the domain and all its subdomains."
+          }
+        },
+        "required": ["domain"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

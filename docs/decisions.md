@@ -276,6 +276,11 @@ Validation is strict. A lenient parser would read the typo `subdomain` as "no
 
 An invalid policy blocks everything and shows the reason ([D6](#d6-failure-behaviour)).
 
+**Schema:** `policy.schema.json` defines the format for policy authors, `add_user.py`
+and the tests. The application does not use it: a schema cannot detect repeated
+fields or an invalid regex, and would need another C++ library. The tests run the same
+policies through both, so that they cannot drift apart.
+
 **Left out:** the username and expiry (the JWT covers them), and a signature on
 the policy (a user able to alter it could also disable the extension).
 
@@ -429,12 +434,12 @@ the application receive an ordinary policy.
 
 - Each user has exactly one of `role` or `policy`. The server checks this and that
   every role exists at startup, and refuses to start with a clear message.
-- The server does not validate the policies themselves; the application does (D7).
+- The server does not validate the policies when it runs; the application does (D7).
 - The JWT identifies only the user. The role is looked up on every policy request,
   so a role change takes effect at the next refresh.
 - Passwords are stored hashed.
 - Users are added with a command-line script, `add_user.py`, which takes a role or
-  a policy file and asks for the password.
+  a policy file and asks for the password. It checks the policy file against the schema.
 - The demo users cover an allow list, a deny list, an unrestricted user and an
   invalid policy.
 

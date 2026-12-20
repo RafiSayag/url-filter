@@ -34,7 +34,8 @@ domain is used in a session. See D3 in `docs/decisions.md`.
 ## Design decisions
 
 `docs/design.md` defines the messages, endpoints, error codes and extension states.
-Keep it and the code in agreement.
+Keep it and the code in agreement. `docs/verification.md` is the test plan; expected
+results are data files in `tests/cases/`.
 
 `docs/decisions.md` records the design options, recommendations and decisions.
 
@@ -59,4 +60,6 @@ Keep it and the code in agreement.
   extensions and AI tools. Explain the extension and TypeScript choices;
   skip the C++ and Python basics.
 - `journal.md` is the owner's dated development log. Do not edit it unless asked.
-- Add build, test and run commands to this file once they exist.
+- Schema tests: `python3 -m venv .venv && .venv/bin/pip install -r tests/requirements.txt`,
+  then `.venv/bin/python -m pytest tests`.
+- Add build and run commands to this file once they exist.

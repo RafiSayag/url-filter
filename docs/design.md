@@ -66,7 +66,8 @@ The options and the full reasoning are in [decisions.md](decisions.md).
 
 ## 3. Policy
 
-Defined in D5 and D7. Exactly one of `allow` or `deny`.
+Defined in D5 and D7, and formally in [policy.schema.json](policy.schema.json).
+Exactly one of `allow` or `deny`.
 
 ```json
 {
@@ -138,7 +139,9 @@ not be read. Programs use `code` and `detail`; `message` is for people.
 | | `BAD_REGEX` | An entry's `subdomains` is not a valid regex |
 | `INTERNAL_ERROR` | `UNEXPECTED` | Anything else |
 
-The request is checked in this order: JSON, request fields, policy, domain. The
+The request is checked in this order: JSON, request fields, policy, domain. Within
+the policy: repeated fields, `version`, unknown fields, the number of lists, entries.
+The version comes before unknown fields, so that a newer policy is reported as such. The
 whole policy is validated before matching, so a faulty entry is reported even when
 an earlier entry matches.
 

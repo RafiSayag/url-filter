@@ -1,0 +1,20 @@
+[
+  "",
+  "http://example.com",
+  "example.com/path",
+  "example.com:80",
+  "*.example.com",
+  ".",
+  "..",
+  ".example.com",
+  "example..com",
+  "example.com..",
+  " example.com",
+  "exa mple.com",
+  "example.com\n",
+  "[2001:db8::1]",
+  "2001:db8::1",
+  "b\u00fccher.example",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+]

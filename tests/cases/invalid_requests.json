@@ -1,0 +1,16 @@
+[
+  {"name": "empty message", "request_text": "", "detail": "BAD_JSON", "id": null},
+  {"name": "truncated JSON", "request_text": "{\"id\":1,", "detail": "BAD_JSON", "id": null},
+  {"name": "two values in one message", "request_text": "{\"id\":1,\"policy\":{\"version\":1,\"deny\":[]},\"domain\":\"example.com\"} {}", "detail": "BAD_JSON", "id": null},
+  {"name": "not an object", "request_text": "[]", "detail": "BAD_FIELD", "id": null},
+  {"name": "id missing", "request_text": "{\"policy\":{\"version\":1,\"deny\":[]},\"domain\":\"example.com\"}", "detail": "BAD_FIELD", "id": null},
+  {"name": "id negative", "request_text": "{\"id\":-1,\"policy\":{\"version\":1,\"deny\":[]},\"domain\":\"example.com\"}", "detail": "BAD_FIELD", "id": null},
+  {"name": "id is text", "request_text": "{\"id\":\"1\",\"policy\":{\"version\":1,\"deny\":[]},\"domain\":\"example.com\"}", "detail": "BAD_FIELD", "id": null},
+  {"name": "id is a fraction", "request_text": "{\"id\":1.5,\"policy\":{\"version\":1,\"deny\":[]},\"domain\":\"example.com\"}", "detail": "BAD_FIELD", "id": null},
+  {"name": "policy missing", "request_text": "{\"id\":7,\"domain\":\"example.com\"}", "detail": "BAD_FIELD", "id": 7},
+  {"name": "policy is text", "request_text": "{\"id\":7,\"policy\":\"x\",\"domain\":\"example.com\"}", "detail": "BAD_FIELD", "id": 7},
+  {"name": "domain missing", "request_text": "{\"id\":7,\"policy\":{\"version\":1,\"deny\":[]}}", "detail": "BAD_FIELD", "id": 7},
+  {"name": "domain is a number", "request_text": "{\"id\":7,\"policy\":{\"version\":1,\"deny\":[]},\"domain\":5}", "detail": "BAD_FIELD", "id": 7},
+  {"name": "unknown field", "request_text": "{\"id\":7,\"policy\":{\"version\":1,\"deny\":[]},\"domain\":\"example.com\",\"x\":1}", "detail": "BAD_FIELD", "id": 7},
+  {"name": "repeated domain", "request_text": "{\"id\":7,\"policy\":{\"version\":1,\"deny\":[]},\"domain\":\"example.com\",\"domain\":\"example.org\"}", "detail": "BAD_FIELD", "id": 7}
+]

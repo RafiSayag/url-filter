@@ -1,0 +1,118 @@
+# Verification Plan
+
+How we show that the product does what [design.md](design.md) says. The
+application comes first and is covered in detail. The web server and extension
+sections list what must be covered, and are refined when those parts are built.
+
+## 1. Approach
+
+- The application is tested from the outside: a Python script starts the real
+  executable, sends framed messages and checks the replies (D1, D8).
+- Expected results are data files in `tests/cases/`, not code. Adding a case does
+  not need programming.
+- The same tests run against every build:
+
+| Build | Runs in | Purpose |
+|---|---|---|
+| Linux | Container and WSL | Main test run |
+| Linux with sanitizers | Container and WSL | Finds memory errors and undefined behaviour |
+| Windows | WSL, and a Windows machine in GitHub Actions | Tests the executable that users get |
+
+## 2. Test case files
+
+| File | Content | Expected |
+|---|---|---|
+| `matching.json` | Valid policies, each with several domains | `ALLOWED` or `BLOCKED` per domain |
+| `invalid_policies.json` | One fault per policy | `INVALID_POLICY` with the given `detail` |
+| `invalid_domains.json` | Names that are not valid domains | `INVALID_DOMAIN` / `BAD_NAME` |
+| `invalid_requests.json` | Faulty request messages as raw text | `INVALID_REQUEST` with the given `detail` and `id` |
+
+`policy_text` replaces `policy` where the fault exists only in the raw text, such as
+a repeated field. `"schema_detects": false` marks faults that the schema cannot find.
+
+## 3. Application
+
+### Matching
+
+| Area | Examples |
+|---|---|
+| Domain boundary | `badexample.com` and `example.com.evil.test` do not match `example.com` |
+| Subdomain regex | Left out, empty, any, selected, exclusion; must match the whole part |
+| Normalization | Upper case and a trailing dot, in the request and in the policy |
+| Several entries | Any match is enough; overlapping entries |
+| Allow and deny | The same domains in both modes; empty lists |
+| Special names | IPv4 address, encoded international name, single label, longest name |
+
+### Policy validation
+
+Every `INVALID_POLICY` detail in the design has at least one case. A fault after a
+matching entry must still be reported.
+
+### Framing and process behaviour
+
+These need exact bytes or process control, so they are written as code:
+
+| Test | Expected |
+|---|---|
+| Several requests on one connection | One reply each, in order, with the right `id` |
+| Two frames sent at once; one frame sent in small pieces | Same replies as when sent normally |
+| Valid request after a faulty one | Error, then a normal verdict |
+| Alternating policies on one connection | No effect of earlier requests |
+| Bytes that are not valid UTF-8 | `INVALID_REQUEST` / `BAD_JSON`, then continues |
+| Message containing bytes `0x0A`, `0x0D` and `0x1A` in its length or body | Unchanged on Windows, which alters them in text mode |
+| End of input between frames | Exit code 0 |
+| End of input inside the length or the body | Exit code 1 |
+| Frame of exactly 1 MiB | Normal reply |
+| Frame longer than 1 MiB | `INVALID_REQUEST` / `BAD_JSON`, exit code 1 |
+| Started with the arguments that Chrome passes | Works normally |
+| Any test | Nothing but frames on stdout |
+
+### Speed
+
+1000 checks on one connection, with a policy of 1000 entries. The time is reported,
+not judged, until there is a measured basis for a limit.
+
+## 4. Policy schema
+
+`docs/policy.schema.json` and the application define the same format.
+`tests/test_policy_schema.py` runs the policies from section 2 through the schema, and
+the application tests use the same files, so a difference between the two fails.
+
+## 5. Web server
+
+| Area | Cases |
+|---|---|
+| Login | Correct; wrong password; unknown user gives the same answer; malformed body |
+| Token | Valid; missing; altered; expired; signed with another secret; user removed since |
+| Policy | By role; custom; each demo user gets the expected policy |
+| Refresh | Same `ETag` gives 304; changed policy or role gives 200 with a new `ETag` |
+| Startup | Unknown role; user with both or neither of `role` and `policy` |
+| Storage | Passwords are stored only as hashes |
+
+## 6. Extension
+
+Unit tests cover the decisions that do not need Chrome: state changes, when to
+reload, when to clear approvals, and discarding late answers.
+
+Behaviour in Chrome follows this list, based on the D3 prototype:
+
+| Situation | Expected |
+|---|---|
+| Not logged in | Every page blocked: "Please log in" |
+| Login failed, or server not running | Still blocked, with the cause |
+| Allowed page | Opens; its content appears after the automatic reload |
+| Domain blocked by the policy | "Blocked by policy"; blocked content is listed in the popup |
+| Approved domain with a blocked subdomain | The subdomain stays blocked |
+| Page that always requests new domains | Stops after three reloads and offers "Reload" |
+| Page that redirects during loading | The reload count continues |
+| Application not installed, or closed during use | New domains blocked with the cause; recovers when it is back |
+| User with an invalid policy | Everything blocked: "Policy error", with the reason |
+| Refresh: unchanged, changed, server not running | As described in D9 |
+| Logout, and token expiry | Everything blocked again |
+| Chrome stops and restarts the background code | Login, approvals and reload counts are kept |
+| Chrome closed and reopened | Logged out; everything blocked from the first request |
+
+## 7. Not verified
+
+Items in [limitations.md](limitations.md) are known gaps, and are not tested unless
+listed above.
