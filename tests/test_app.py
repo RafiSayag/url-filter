@@ -44,9 +44,7 @@ def test_matching(app, case):
 
 @pytest.mark.parametrize("case", load("invalid_policies.json"), ids=by_name)
 def test_invalid_policy(app, case):
-    policy = case.get("policy_text") or json.dumps(case["policy"])
-    app.send_text('{"id": 5, "policy": %s, "domain": "example.com"}' % policy)
-    reply = app.receive()
+    reply = app.ask(case["policy"], "example.com", id=5)
     assert error_of(reply) == ("INVALID_POLICY", case["detail"])
     assert reply["id"] == 5
 

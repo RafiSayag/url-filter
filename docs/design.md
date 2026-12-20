@@ -133,25 +133,24 @@ One response per request, either a verdict or an error, never both:
 | `code` | `detail` | When |
 |---|---|---|
 | `INVALID_REQUEST` | `BAD_JSON` | Not valid JSON, including an empty message |
-| | `BAD_FIELD` | Missing, unknown, repeated or wrongly typed request field |
+| | `BAD_FIELD` | Missing, unknown or wrongly typed request field |
 | `INVALID_DOMAIN` | `BAD_NAME` | `domain` is not a valid host name |
 | `INVALID_POLICY` | `UNSUPPORTED_VERSION` | `version` missing or not `1` |
 | | `LIST_COUNT` | Both `allow` and `deny`, or neither |
 | | `UNKNOWN_FIELD` | Unexpected field in the policy or an entry |
-| | `REPEATED_FIELD` | The same field twice in the policy or an entry |
 | | `BAD_FIELD` | Wrong type, or an entry without `domain` |
 | | `BAD_DOMAIN` | An entry's `domain` is not a plain domain name |
 | | `BAD_REGEX` | An entry's `subdomains` is not a valid regex, or is longer than 1000 characters |
 | `INTERNAL_ERROR` | `UNEXPECTED` | Anything else |
 
 The request is checked in this order: JSON, request fields, policy, domain. Within
-the policy: repeated fields, `version`, unknown fields, the number of lists, entries.
+the policy: `version`, unknown fields, the number of lists, entries.
 The version comes before unknown fields, so that a newer policy is reported as such. The
 whole policy is validated before matching, so a faulty entry is reported even when
 an earlier entry matches.
 
-`nlohmann/json` silently keeps the last of two repeated fields by default, so the
-application must check for them itself.
+Repeated fields are not detected here: the last one counts. The extension's JSON
+parser already drops them, so the web server checks for them instead (D7).
 
 ### Process behaviour
 

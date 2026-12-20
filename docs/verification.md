@@ -27,8 +27,7 @@ sections list what must be covered, and are refined when those parts are built.
 | `invalid_domains.json` | Names that are not valid domains | `INVALID_DOMAIN` / `BAD_NAME` |
 | `invalid_requests.json` | Faulty request messages as raw text | `INVALID_REQUEST` with the given `detail` and `id` |
 
-`policy_text` replaces `policy` where the fault exists only in the raw text, such as
-a repeated field. `"schema_detects": false` marks faults that the schema cannot find.
+`"schema_detects": false` marks faults that the schema cannot find.
 
 ## 3. Application
 
@@ -92,7 +91,7 @@ the application tests use the same files, so a difference between the two fails.
 | Token | Valid; missing; altered; expired; signed with another secret; user removed since |
 | Policy | By role; custom; each demo user gets the expected policy |
 | Refresh | Same `ETag` gives 304; changed policy or role gives 200 with a new `ETag` |
-| Startup | Unknown role; user with both or neither of `role` and `policy` |
+| Startup | Unknown role; user with both or neither of `role` and `policy`; repeated field in the users file |
 | Storage | Passwords are stored only as hashes |
 
 ## 6. Extension

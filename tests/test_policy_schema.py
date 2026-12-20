@@ -25,6 +25,5 @@ def test_accepts_valid_policy(case):
 
 @pytest.mark.parametrize("case", load("invalid_policies.json"), ids=lambda c: c["name"])
 def test_rejects_invalid_policy(case):
-    policy = json.loads(case["policy_text"]) if "policy_text" in case else case["policy"]
     # Some faults cannot be expressed in a schema. If one becomes detectable, update the case.
-    assert VALIDATOR.is_valid(policy) == (not case.get("schema_detects", True))
+    assert VALIDATOR.is_valid(case["policy"]) == (not case.get("schema_detects", True))

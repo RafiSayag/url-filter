@@ -11,6 +11,5 @@
   {"name": "policy is text", "request_text": "{\"id\":7,\"policy\":\"x\",\"domain\":\"example.com\"}", "detail": "BAD_FIELD", "id": 7},
   {"name": "domain missing", "request_text": "{\"id\":7,\"policy\":{\"version\":1,\"deny\":[]}}", "detail": "BAD_FIELD", "id": 7},
   {"name": "domain is a number", "request_text": "{\"id\":7,\"policy\":{\"version\":1,\"deny\":[]},\"domain\":5}", "detail": "BAD_FIELD", "id": 7},
-  {"name": "unknown field", "request_text": "{\"id\":7,\"policy\":{\"version\":1,\"deny\":[]},\"domain\":\"example.com\",\"x\":1}", "detail": "BAD_FIELD", "id": 7},
-  {"name": "repeated domain", "request_text": "{\"id\":7,\"policy\":{\"version\":1,\"deny\":[]},\"domain\":\"example.com\",\"domain\":\"example.org\"}", "detail": "BAD_FIELD", "id": 7}
+  {"name": "unknown field", "request_text": "{\"id\":7,\"policy\":{\"version\":1,\"deny\":[]},\"domain\":\"example.com\",\"x\":1}", "detail": "BAD_FIELD", "id": 7}
 ]

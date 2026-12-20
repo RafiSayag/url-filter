@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "URL filter policy",
-  "description": "See section 3 of design.md. The application is the authority on validity: a schema cannot detect repeated fields or an invalid regex.",
+  "description": "See section 3 of design.md. The application is the authority on validity: a schema cannot detect an invalid regex.",
   "type": "object",
   "properties": {
     "version": { "const": 1 },

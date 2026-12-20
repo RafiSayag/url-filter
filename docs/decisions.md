@@ -268,7 +268,6 @@ Validation is strict. A lenient parser would read the typo `subdomain` as "no
 | Case | Result |
 |---|---|
 | Unknown field | Invalid policy |
-| Repeated field, such as two `allow` lists | Invalid policy |
 | Missing or unsupported `version` | Invalid policy |
 | Both `allow` and `deny`, or neither | Invalid policy |
 | `domain` empty, or containing a scheme, path, port or `*` | Invalid policy |
@@ -279,9 +278,14 @@ Validation is strict. A lenient parser would read the typo `subdomain` as "no
 An invalid policy blocks everything and shows the reason ([D6](#d6-failure-behaviour)).
 
 **Schema:** `policy.schema.json` defines the format for policy authors, `add_user.py`
-and the tests. The application does not use it: a schema cannot detect repeated
-fields or an invalid regex, and would need another C++ library. The tests run the same
+and the tests. The application does not use it: a schema cannot detect an invalid
+regex, and would need another C++ library. The tests run the same
 policies through both, so that they cannot drift apart.
+
+**Repeated fields**, such as two `allow` lists, are rejected where policies are written
+by hand: in `add_user.py` and when the web server loads its users file. The
+application does not check for them, because the extension's JSON parser keeps only
+the last one, so they can never reach it.
 
 **Left out:** the username and expiry (the JWT covers them), and a signature on
 the policy (a user able to alter it could also disable the extension).

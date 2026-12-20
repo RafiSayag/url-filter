@@ -5,6 +5,5 @@
 
 #include "matching.hpp"
 
-// Throws RequestError with code INVALID_POLICY. The JSON must be an object without
-// repeated fields, which can only be detected while parsing the text.
+// Throws RequestError with code INVALID_POLICY. The JSON must be an object.
 Policy parsePolicy(const nlohmann::json& json);
