@@ -11,7 +11,7 @@ decision.
 
 | # | Question | Status | Recommended / decided |
 |---|---|---|---|
-| [D1](#d1-extension-to-application-transport) | Extension to application transport | Open | Native messaging |
+| [D1](#d1-extension-to-application-transport) | Extension to application transport | Decided | Native messaging only, replaceable transport |
 | [D2](#d2-where-the-application-runs) | Where the application runs | Open | Windows, portable code |
 | [D3](#d3-how-the-extension-blocks-traffic) | How the extension blocks traffic | Open | Block-all rule plus a "checking" page |
 | [D4](#d4-content-loaded-from-other-domains) | Content loaded from other domains | Open | Check every domain |
@@ -22,7 +22,7 @@ decision.
 
 ## D1. Extension to application transport
 
-**Status:** Open
+**Status:** Decided
 
 An extension cannot call a C++ program directly. Chrome offers two practical routes.
 
@@ -33,6 +33,24 @@ An extension cannot call a C++ program directly. Chrome offers two practical rou
 
 **Recommendation:** A. It is the smaller attack surface and the simpler install
 for an end-user. A small command-line test client covers the testing drawback.
+
+**Decision (2026-12-20):** A, native messaging only. With HTTP, another local
+program could take the port and answer `ALLOWED`; with native messaging, Chrome
+itself starts the registered program.
+
+- The transport is isolated so that it can be replaced later. Three layers:
+  matching (`(policy, domain) -> verdict`), message handling (JSON request in,
+  JSON response out) and transport (frames on stdin/stdout).
+- A separate Python script starts the application, frames its input messages and
+  prints the replies. It serves both manual checks and automated tests,
+  including malformed frames.
+
+**Also considered and rejected**
+
+- A command-line option to listen on a TCP port: nothing would use it, since
+  extensions cannot open raw TCP sockets, and it adds socket code and exposure.
+- A `--lines` mode (one JSON message per line): test-only code in the product,
+  and it bypasses the real framing.
 
 ## D2. Where the application runs
 
