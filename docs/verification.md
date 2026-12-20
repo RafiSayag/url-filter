@@ -142,7 +142,7 @@ installation through `chrome://extensions`:
 |---|---|---|
 | Log in, open an allowed site, close all Chrome windows, start Chrome again with that site as the first page | Logged out; the site is replaced by "Please log in" | Passed on 2026-12-20, version 0.2.0 |
 | Then press F5 on that page | "Please log in" | Passed on 2026-12-20, version 0.2.0 |
-| The same steps in Edge, which has its own settings for staying active after its windows are closed | The same | Not done yet |
+| The same steps in Edge, which has its own settings for staying active after its windows are closed | The same | Passed on 2026-12-20, version 0.2.0 |
 
 ## 7. Not verified
 
