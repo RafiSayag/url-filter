@@ -18,8 +18,9 @@ decision.
 | [D5](#d5-domain-and-subdomain-matching) | Domain and subdomain matching | Decided | Plain domain plus a regex for subdomains |
 | [D6](#d6-failure-behaviour) | Failure behaviour | Decided | Fail closed, with the actual cause shown |
 | [D7](#d7-policy-format) | Policy format | Decided | JSON with either an allow or a deny list, strictly validated |
-| [D8](#d8-build-and-test-tools) | Build and test tools | Open | Depends on D1 and D2 |
+| [D8](#d8-build-and-test-tools) | Build and test tools | Partly decided | C++: CMake, GCC, MinGW-w64. Python: Flask, PyJWT, pytest. TypeScript: open |
 | [D9](#d9-login-and-policy-api) | Login and policy API | Decided | Login returns a JWT, which then fetches the policy |
+| [D10](#d10-users-and-roles) | Users and roles | Decided | Each user has either a role or a custom policy |
 
 ## D1. Extension to application transport
 
@@ -275,11 +276,47 @@ the policy (a user able to alter it could also disable the extension).
 
 ## D8. Build and test tools
 
-**Status:** Open. Options to be compared once D1 and D2 are decided, since they
-determine the C++ toolchain.
+**Status:** Partly decided. The TypeScript extension's tools are still open.
 
 **Requirement from D2:** the application must support being built for multiple
 platforms. The initial version will probably include at least Linux and Windows.
+
+### C++ application
+
+**Decision (2026-12-20):**
+
+| Need | Choice | Main alternative and why not |
+|---|---|---|
+| Build system | CMake | Makefile: platform differences maintained by hand |
+| Linux compiler | GCC | |
+| Windows compiler | MinGW-w64, run from WSL | MSVC: a second build environment. Can be added later through CMake |
+| JSON | `nlohmann/json` | Own parser: needless work and risk |
+| Regex | `std::regex` ([D5](#d5-domain-and-subdomain-matching)) | |
+| Tests | pytest, through the framing script ([D1](#d1-extension-to-application-transport)) | GoogleTest: unnecessary for a small program whose behaviour is all visible in its input and output |
+
+- The same tests run against the Linux and the Windows executables, and on a
+  Linux debug build with GCC's address and undefined-behaviour sanitizers.
+- The test policies and domains are a data file.
+- Error replies carry a specific reason, so that tests can check it.
+
+### Python web server and test tooling
+
+**Decision (2026-12-20):**
+
+| Need | Choice | Main alternative and why not |
+|---|---|---|
+| Web server | Flask | FastAPI: more than two endpoints need. Standard library: more code to write |
+| JWT | PyJWT, signed with a shared secret (HS256) | Public/private keys: no benefit when one server creates and checks the tokens |
+| Tests | pytest | |
+| Packages | `venv` and `requirements.txt` | `uv`: faster, but less widely installed |
+
+- The signing secret is never in Git. It comes from an environment variable, or is
+  generated at startup, in which case a restart makes existing tokens invalid.
+- The framing script uses only the standard library.
+
+### TypeScript extension
+
+**Open.**
 
 ## D9. Login and policy API
 
@@ -299,19 +336,72 @@ would be fetched by an API call once authenticated.
 **Decision (2026-12-20):** B.
 
 - `POST /login` takes a username and password, and returns a JWT and its lifetime.
-- `GET /policy` takes the JWT and returns that user's policy.
+- `GET /policy` takes the JWT and returns that user's policy, with a checksum of
+  it in the `ETag` header.
 - The server stores no sessions; it checks the token's signature and expiry.
 - The token lifetime is 8 hours, configurable on the server.
-- The extension has a "Refresh Policy" button:
+- The extension has a "Refresh Policy" button. It sends the stored checksum back in
+  the `If-None-Match` header, so the server can tell whether the policy changed:
 
 | Server's answer | Result |
 |---|---|
-| New policy received | Replace the policy and clear all approved domains, even if it is unchanged |
+| `304 Not Modified` | Keep the approved domains and show "Policy is up to date" |
+| `200` with a new policy | Replace the policy and its checksum, and clear all approved domains |
 | Token rejected or expired | Log out and block everything |
 | Server unreachable | Keep the current policy and show "Couldn't refresh" |
 
+**Rejected:** the policy checksum inside the JWT. A token cannot change after it is
+issued, so once the policy changed, every refresh would report a change until the
+next login.
+
 **Left for later:** periodic refresh. It would run the same code on a timer, with
-no API change.
+no API change, and most replies would be `304`.
+
+## D10. Users and roles
+
+**Status:** Decided
+
+How the web server chooses the policy for a user.
+
+| Option | For | Against |
+|---|---|---|
+| A. Every user has their own policy | Simplest | The same change is repeated for many users |
+| B. Each user has either a role with a predefined policy, or a custom policy | Managed per group, with room for exceptions | Slightly more server work |
+| C. A role plus per-user additions | Most flexible | Needs merging rules, especially between `allow` and `deny` |
+
+**Recommendation:** B, proposed by the owner.
+
+**Decision (2026-12-20):** B. Roles exist only in the web server; the extension and
+the application receive an ordinary policy.
+
+```json
+{
+  "roles": {
+    "student": { "version": 1, "allow": [ { "domain": "example.org" } ] },
+    "admin":   { "version": 1, "deny":  [] }
+  },
+  "users": {
+    "dana": { "password_hash": "...", "role": "student" },
+    "noam": { "password_hash": "...", "policy": { "version": 1, "allow": [ { "domain": "example.com" } ] } }
+  }
+}
+```
+
+- Each user has exactly one of `role` or `policy`. The server checks this and that
+  every role exists at startup, and refuses to start with a clear message.
+- The server does not validate the policies themselves; the application does (D7).
+- The JWT identifies only the user. The role is looked up on every policy request,
+  so a role change takes effect at the next refresh.
+- Passwords are stored hashed.
+- Users are added with a command-line script, `add_user.py`, which takes a role or
+  a policy file and asks for the password.
+- The demo users cover an allow list, a deny list, an unrestricted user and an
+  invalid policy.
+
+**Rejected:** a registration page or endpoint. It would need administrator accounts
+and permissions, and the web server is not the focus.
+
+**Left for later:** option C.
 
 ## Template
 

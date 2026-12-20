@@ -10,7 +10,7 @@ project steps; read it before design or implementation work.
 |---|---|---|
 | Chrome extension | TypeScript | Logs the user in, receives their policy, checks every domain with the local application, blocks what is not allowed |
 | Local application | C++ | Stateless check: receives a policy and a domain in each request, answers `BLOCKED` or `ALLOWED` |
-| Mock web server | Python | Checks username and password, returns a JWT; returns the user's policy for a valid JWT |
+| Mock web server | Python | Checks username and password, returns a JWT; returns the policy of the user or their role for a valid JWT |
 
 Flow: extension -> web server (login, then get policy with the JWT), then
 extension -> local application (policy + domain -> verdict) the first time each
@@ -28,6 +28,7 @@ domain is used in a session. See D3 in `docs/decisions.md`.
 - The web server keeps no sessions. It is a mock, so keep it minimal.
 - The local application is the only place that decides a verdict. Do not
   duplicate the matching logic in the extension.
+- Roles exist only in the web server (D10).
 - The extension treats the policy as opaque data and never looks inside it.
 
 ## Design decisions

@@ -59,3 +59,5 @@ confirmed by testing.
 - A token cannot be cancelled before it expires.
 - A fault in the application, or no access to the web server at login, stops
   browsing.
+- The web server is a mock and uses plain HTTP on localhost. A real product needs
+  HTTPS, because the password and the token travel to the server.
