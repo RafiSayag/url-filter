@@ -33,6 +33,9 @@ domain is used in a session. See D3 in `docs/decisions.md`.
 
 ## Design decisions
 
+`docs/design.md` defines the messages, endpoints, error codes and extension states.
+Keep it and the code in agreement.
+
 `docs/decisions.md` records the design options, recommendations and decisions.
 
 - Read it before design or implementation work, and follow the decided entries.

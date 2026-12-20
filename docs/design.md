@@ -1,0 +1,336 @@
+# Design
+
+**Status:** Draft, for review. The reasons behind it are in
+[decisions.md](decisions.md), referred to as D1 to D11.
+
+## 1. Overview
+
+```mermaid
+flowchart LR
+    subgraph Computer["User's computer"]
+        subgraph Chrome
+            UI["Popup and checking page"] <--> BG["Extension background"]
+            BG --> Rules["Chrome's rule table"]
+        end
+        BG <-->|"native messaging: policy + domain, verdict"| App["Application (C++)"]
+    end
+    BG <-->|"HTTP: login, policy"| Server["Web server (Python)"]
+```
+
+| Part | Knows | Does not know |
+|---|---|---|
+| Web server | Users, roles, policies | Which domains are visited |
+| Extension | Token, policy as opaque data, approved domains | How a policy is matched |
+| Application | Only the current request | Users, tokens, earlier requests |
+
+### Login and first visit
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant E as Extension
+    participant S as Web server
+    participant A as Application
+    User->>E: username, password
+    E->>S: POST /login
+    S-->>E: token, lifetime
+    E->>S: GET /policy (token)
+    S-->>E: policy, ETag
+    User->>E: opens example.com
+    Note over E: Chrome shows the checking page
+    E->>A: policy, example.com
+    A-->>E: ALLOWED
+    Note over E: adds allow rules, continues to the page
+    Note over E: content from new domains is blocked and collected
+    E->>A: policy, cdn.example.net
+    A-->>E: ALLOWED
+    Note over E: adds allow rules, reloads the page once
+```
+
+## 2. Policy
+
+Defined in D5 and D7. Exactly one of `allow` or `deny`.
+
+```json
+{
+  "version": 1,
+  "allow": [
+    { "domain": "example.com" },
+    { "domain": "example.org", "subdomains": "www|api" }
+  ]
+}
+```
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `version` | integer | yes | Must be `1` |
+| `allow` or `deny` | array of entries | exactly one | May be empty |
+| `domain` | string | yes | Plain domain name |
+| `subdomains` | string | no | Regex for the whole subdomain part. Left out: the domain and all its subdomains |
+
+## 3. Application interface (native messaging)
+
+### Framing
+
+Each message, in both directions, is a 32-bit length in native byte order followed
+by that many bytes of UTF-8 JSON. Nothing else is ever written to stdout;
+diagnostics go to stderr.
+
+### Request
+
+```json
+{ "id": 17, "policy": { "version": 1, "allow": [] }, "domain": "www.example.com" }
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | non-negative integer | Chosen by the caller and returned in the response |
+| `policy` | object | See section 2 |
+| `domain` | string | Host name without scheme, port or path |
+
+All fields are required, and unknown fields are rejected.
+
+### Response
+
+One response per request, either a verdict or an error, never both:
+
+```json
+{ "id": 17, "verdict": "ALLOWED" }
+```
+
+```json
+{ "id": 17, "error": { "code": "INVALID_POLICY", "detail": "UNKNOWN_FIELD", "message": "allow[0]: unknown field 'subdomain'" } }
+```
+
+`verdict` is `ALLOWED` or `BLOCKED`. `id` is `null` when the request's `id` could
+not be read. Programs use `code` and `detail`; `message` is for people.
+
+### Errors
+
+| `code` | `detail` | When |
+|---|---|---|
+| `INVALID_REQUEST` | `BAD_JSON` | Not valid JSON, including an empty message |
+| | `BAD_FIELD` | Missing, unknown or wrongly typed request field |
+| `INVALID_DOMAIN` | `BAD_NAME` | `domain` is not a valid host name |
+| `INVALID_POLICY` | `UNSUPPORTED_VERSION` | `version` missing or not `1` |
+| | `LIST_COUNT` | Both `allow` and `deny`, or neither |
+| | `UNKNOWN_FIELD` | Unexpected field in the policy or an entry |
+| | `BAD_FIELD` | Wrong type, or an entry without `domain` |
+| | `BAD_DOMAIN` | An entry's `domain` is not a plain domain name |
+| | `BAD_REGEX` | An entry's `subdomains` is not a valid regex |
+| `INTERNAL_ERROR` | `UNEXPECTED` | Anything else |
+
+The request is checked in this order: JSON, request fields, policy, domain. The
+whole policy is validated before matching, so a faulty entry is reported even when
+an earlier entry matches.
+
+### Process behaviour
+
+| Event | Application does |
+|---|---|
+| Invalid content in a complete frame | Sends the error and continues with the next frame |
+| End of input between frames | Exits with code 0 |
+| End of input inside a frame | Exits with code 1 |
+| Frame longer than 1 MiB | Sends `INVALID_REQUEST` / `BAD_JSON` with `id` `null`, exits with code 1 |
+| Command-line arguments | Ignored; Chrome passes its own |
+
+Requests are handled one at a time, in order.
+
+### Matching
+
+1. Normalize `domain` and each entry's `domain`: lower case, without one trailing dot.
+2. A valid name has at most 253 characters. Its labels are separated by dots, have
+   1 to 63 characters each, and contain only letters, digits, `-` and `_`.
+3. An entry applies if the name equals the entry's domain, or ends with a dot
+   followed by the entry's domain. What comes before that is the subdomain part,
+   which is empty when the names are equal.
+4. If the entry has `subdomains`, the regex must match the whole subdomain part,
+   ignoring case.
+5. The domain is listed if any entry applies and matches.
+
+| Policy list | Listed | Not listed |
+|---|---|---|
+| `allow` | `ALLOWED` | `BLOCKED` |
+| `deny` | `BLOCKED` | `ALLOWED` |
+
+IPv4 addresses satisfy rule 2 and are compared like names. IPv6 addresses do not,
+so they give `INVALID_DOMAIN` and stay blocked in both modes.
+
+### Structure
+
+| Layer | Responsibility | Depends on |
+|---|---|---|
+| Transport | Frames on stdin/stdout | Nothing |
+| Message handling | JSON request to JSON response | Matching |
+| Matching | Policy validation, `(policy, domain) -> verdict` | Nothing |
+
+## 4. Web server interface
+
+JSON over HTTP at `http://localhost:8080`. Errors have the form
+`{ "error": "CODE" }`.
+
+### `POST /login`
+
+```json
+{ "username": "dana", "password": "..." }
+```
+
+| Status | Body | When |
+|---|---|---|
+| 200 | `{ "token": "<JWT>", "expires_in": 28800 }` | Credentials are correct. `expires_in` is in seconds |
+| 400 | `BAD_REQUEST` | Body is not the expected JSON |
+| 401 | `INVALID_CREDENTIALS` | Unknown user or wrong password; the two are not distinguished |
+
+The JWT is signed with HS256 and contains `sub` (username), `iat` and `exp`. The
+extension treats it as opaque and uses `expires_in`.
+
+### `GET /policy`
+
+Request headers: `Authorization: Bearer <JWT>`, and on a refresh
+`If-None-Match: <stored ETag>`.
+
+| Status | Body | When |
+|---|---|---|
+| 200 | The policy, with its checksum in the `ETag` header | First request, or the policy has changed |
+| 304 | None | The policy still has the given checksum |
+| 401 | `INVALID_TOKEN` | Token missing, invalid or expired, or the user no longer exists |
+
+There is no logout endpoint: the server keeps no sessions, so the extension just
+discards the token.
+
+## 5. Extension
+
+### Login states
+
+| State | Traffic | Shown to the user |
+|---|---|---|
+| `LOGGED_OUT` | All blocked | Login form |
+| `LOGGING_IN` | All blocked | Progress |
+| `ACTIVE` | Filtered | Username, "Refresh Policy", "Log out" |
+| `POLICY_ERROR` | All blocked | The reason, "Refresh Policy", "Log out" |
+
+```mermaid
+stateDiagram-v2
+    [*] --> LOGGED_OUT
+    LOGGED_OUT --> LOGGING_IN: user logs in
+    LOGGING_IN --> ACTIVE: policy received
+    LOGGING_IN --> LOGGED_OUT: any failure, with its reason
+    ACTIVE --> ACTIVE: refresh
+    ACTIVE --> POLICY_ERROR: INVALID_POLICY reply
+    POLICY_ERROR --> ACTIVE: refresh returns a new policy
+    ACTIVE --> LOGGED_OUT: logout, expiry or INVALID_TOKEN
+    POLICY_ERROR --> LOGGED_OUT: logout, expiry or INVALID_TOKEN
+```
+
+All approvals are cleared when the state leaves `ACTIVE` and when a new policy is
+received. Closing Chrome ends the login.
+
+### Application connection
+
+Independent of the login state. The connection opens at login and closes at logout.
+
+| Event | Extension does |
+|---|---|
+| Connection lost | Fails the waiting checks with "application not running", then reconnects after 1, 2, 5 and then every 10 seconds |
+| A check while disconnected | Tries to reconnect at once |
+| No answer within 5 seconds | Treats the connection as lost |
+| `INVALID_DOMAIN`, `INVALID_REQUEST` or `INTERNAL_ERROR` reply | Keeps that domain blocked and shows the error |
+
+Only `ALLOWED` and `BLOCKED` are remembered. Errors are asked again next time.
+An answer that arrives after a logout or a policy change is discarded, because it
+belongs to the old policy.
+
+### Chrome rules
+
+| Priority | Rule | Kind | Exists |
+|---|---|---|---|
+| 1 | Block every `http`, `https`, `ws` and `wss` request | Static | Always |
+| 2 | Redirect page visits to the checking page | Dynamic | Always |
+| 3 | Allow the extension's own requests to the web server | Dynamic | Always |
+| 3 | Allow one exact scheme and host | Session | Per approved domain, until cleared |
+
+Approval adds the rules for `http` and `https`, or for `ws` and `wss`, depending on
+the request. `requestDomains` is not used, because it also matches subdomains.
+
+### Checking a page visit
+
+1. Rule 2 sends the tab to the checking page, with the original address after `#`.
+2. The checking page asks the background to check that address.
+3. `ALLOWED`: the tab continues to the original address. Otherwise the page shows
+   the cause:
+
+| Cause | Text |
+|---|---|
+| `LOGGED_OUT`, `LOGGING_IN` | Please log in |
+| `BLOCKED` | Blocked by policy |
+| `POLICY_ERROR` | Policy error, with the reason |
+| Application not connected | Filtering application not running |
+| Any other error | Could not check this address, with the reason |
+
+### Checking page content
+
+1. Chrome reports a request that was blocked. The background checks its domain.
+2. `BLOCKED` domains are added to the tab's list, which the popup shows.
+3. If any domain was newly `ALLOWED`, the page reloads once the page has finished
+   loading, or 10 seconds have passed, and no answer has arrived for 400 ms.
+4. Instead of reloading, the extension offers a "Reload" button when the visit
+   already had three automatic reloads, or when the page finished loading more than
+   3 seconds ago.
+
+A visit begins when the user navigates. Automatic reloads, redirects and passing
+through the checking page continue the same visit.
+
+### Stored data
+
+| Data | Where | Cleared |
+|---|---|---|
+| Token, expiry, policy, ETag, username | `chrome.storage.session` (memory) | Logout, expiry, Chrome closing |
+| Reload count and blocked list per tab | `chrome.storage.session` | New visit, tab closing |
+| Approved domains | The session rules themselves | Logout, expiry, new policy, Chrome closing |
+| Password | Never stored | |
+
+Chrome may stop the background code when it is idle and start it again, so
+variables are only a copy of this data.
+
+### Messages from the extension's pages to the background
+
+| Message | Reply |
+|---|---|
+| `{ type: "check", url }` | `{ verdict }` or `{ cause, message }` |
+| `{ type: "status", tabId }` | Login state, connection state, the tab's blocked domains and reload count |
+| `{ type: "login", username, password }` | New status, or the reason for the failure |
+| `{ type: "logout" }` | New status |
+| `{ type: "refresh" }` | New status, with "updated", "up to date" or "couldn't refresh" |
+
+## 6. Installation
+
+| Item | Windows | Linux |
+|---|---|---|
+| Application manifest | Next to the executable | `~/.config/google-chrome/NativeMessagingHosts/` |
+| Registration | Registry key `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.url_filter.app` | The manifest's location |
+
+```json
+{
+  "name": "com.url_filter.app",
+  "description": "URL filtering application",
+  "path": "<path to the executable>",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://<extension ID>/"]
+}
+```
+
+The extension requires Chrome 120 or later.
+
+## 7. To review
+
+Choices made while writing this document that were not discussed before:
+
+1. Errors have a general `code` and a specific `detail`.
+2. The application rejects frames longer than 1 MiB.
+3. A check that takes more than 5 seconds counts as an application failure. This
+   also limits the effect of a very slow regex.
+4. IPv6 addresses are always blocked. IPv4 addresses are compared like names, so a
+   deny list does not stop a blocked site from being opened by its IPv4 address.
+5. The web server address is fixed to `http://localhost:8080`.
+6. A repeated field name in a policy, such as two `allow` lists, is not detected
+   by default in `nlohmann/json`: the last one is used. Rejecting it needs extra code.

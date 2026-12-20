@@ -113,7 +113,10 @@ the main URL:
 
 Safeguards:
 
-- Limit automatic reloads per page visit (proposed: three).
+- Reload once per batch of new domains: when the page has finished loading (or
+  after 10 seconds) and no new answer has arrived for 400 ms.
+- Limit automatic reloads to three per page visit. Redirects to another address
+  belong to the same visit.
 - Reload automatically only during the initial page load. After that, offer a
   "Reload" button, so that a half-filled form is not lost.
 
@@ -137,6 +140,9 @@ server to the application and never looks inside.
   condition would also approve subdomains that were never checked.
 - With a deny list, sites with many advertising domains (bbc.com, ynet.co.il)
   reached the limit of three reloads.
+- Waiting for the page to load, instead of only for 400 ms of quiet, reduced the
+  reloads on ynet.co.il and made no clear difference elsewhere. Most reloads come
+  from approved scripts that request further domains.
 
 Known gaps are listed in [limitations.md](limitations.md).
 
