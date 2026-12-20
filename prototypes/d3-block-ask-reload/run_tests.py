@@ -1,6 +1,8 @@
 """Runs the prototype in a separate, temporary Chrome profile (Windows Python).
 
-Start site.py in WSL first. Add "real" to also measure a few public sites.
+Start site.py in WSL first. Arguments: "load" uses the wait-for-load reload rule,
+"real" also compares both rules on public sites, "only-real" does just that,
+"heavy" skips the lighter sites and "swap" reverses the order of the rules.
 """
 import json
 import msvcrt
@@ -117,6 +119,47 @@ def main():
         def seen():
             return json.load(urllib.request.urlopen(SITE + "/seen"))[mark:]
 
+        def compare():
+            """Both reload rules, with a high limit to see what the sites really need."""
+            print("\nsite,rule,visit,reloads,button,domains,seconds_to_last_reload,finished,addresses")
+            c.eval(sw, "proto.config.maxReloads = 10")
+            for url in ["https://github.com/", "https://stackoverflow.com/", "https://www.bbc.com/", "https://www.ynet.co.il/"]:
+                host = url.split("/")[2]
+                if "heavy" in sys.argv and host in ("github.com", "stackoverflow.com"):
+                    continue
+                for rule in (("load", "quiet") if "swap" in sys.argv else ("quiet", "load")):
+                    c.eval(sw, f"proto.config.waitForLoad = {json.dumps(rule == 'load')}")
+                    policy(True, "deny")
+                    for n in ("first", "second"):
+                        before = c.eval(sw, "proto.log.length")
+                        tgt, s, start = visit("about:blank", 0)
+                        if n == "first":
+                            c.call("Network.clearBrowserCache", {}, s)
+                            c.call("Network.clearBrowserCookies", {}, s)
+                        c.call("Page.navigate", {"url": url}, s)
+                        start, last, changed, done, now, urls = time.time(), 0, 0, False, None, []
+                        while time.time() - start < 45 and not done:
+                            time.sleep(0.2)
+                            # The newest tab, whatever address it was redirected to
+                            now = c.eval(sw, "(() => { const id = Math.max(...proto.tabs.keys()); const t = proto.tabs.get(id);"
+                                             "return t && {url: t.url, reloads: t.reloads, needsReload: t.needsReload, done: Date.now() > t.deadline + 1000} })()")
+                            if now and now["url"] not in urls:
+                                urls.append(now["url"])
+                            if now and now["reloads"] != last:
+                                last, changed = now["reloads"], time.time() - start
+                            # Finished: loaded, and past the time when automatic reloads are allowed
+                            done = bool(now) and now["done"]
+                        asked = c.eval(sw, "proto.log.length") - before
+                        print(f"{host},{rule},{n},{now and now['reloads']},{now and now['needsReload']},{asked},{changed:.1f},{done},{' > '.join(u[:40] for u in urls)}", flush=True)
+                        c.call("Target.closeTarget", {"targetId": tgt})
+
+        if "only-real" in sys.argv:
+            return compare()
+        if "load" in sys.argv:
+            c.eval(sw, "proto.config.waitForLoad = true")
+
+        mark = len(seen())
+
         # Before login
         _, s, _ = visit("http://a.test:8123/", 1.5)
         check("before login, a page visit is blocked with the cause shown", page(s)["h1"] == "Please log in", page(s)["h1"])
@@ -170,25 +213,7 @@ def main():
         check("after logout everything is blocked again", page(s)["h1"] == "Please log in", page(s)["h1"])
 
         if "real" in sys.argv:
-            policy(True, "deny")
-            print("\nReal sites, empty deny list (everything allowed after a check)")
-            for url in ["https://www.wikipedia.org/", "https://github.com/", "https://www.bbc.com/", "https://www.ynet.co.il/", "https://stackoverflow.com/"]:
-                host = url.split("/")[2]
-                for n in ("first", "second"):
-                    before = c.eval(sw, "proto.log.length")
-                    tgt, s, _ = visit(url, 0)
-                    last, changed = None, time.time()
-                    start = changed
-                    while time.time() - start < 30 and time.time() - changed < 6:
-                        time.sleep(0.25)
-                        now = tab(host)
-                        key = now and (now["reloads"], now["needsReload"])
-                        if key != last:
-                            last, changed = key, time.time()
-                    asked = c.eval(sw, "proto.log.length") - before
-                    print(f"  {host:22} {n:6} reloads={now and now['reloads']} button={now and now['needsReload']} domains checked={asked} last reload after {changed - start:.1f}s title={page(s)['title'][:40]!r}", flush=True)
-                    c.call("Target.closeTarget", {"targetId": tgt})
-            print("  session rules:", c.eval(sw, "chrome.declarativeNetRequest.getSessionRules().then(r => r.length)"))
+            compare()
         print(f"\n{sum(results)} of {len(results)} checks passed")
     finally:
         try:

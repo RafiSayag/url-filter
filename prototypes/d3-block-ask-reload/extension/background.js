@@ -2,17 +2,19 @@
 // checking page (dynamic), 3 = approved domains (session) and the extension's
 // own requests to the web server (dynamic).
 const WEB_SERVER = "http://localhost:8123/";
-const MAX_RELOADS = 3;
 const SETTLE_MS = 400;        // wait for this much quiet before reloading
 const LOAD_GRACE_MS = 3000;   // still "initial load" for this long after completion
+const MAX_LOAD_WAIT_MS = 10000; // with waitForLoad: do not wait longer than this
 const APP_DELAY_MS = 20;      // pretend round trip to the application
 
+// waitForLoad: reload only after the page has finished loading.
+const config = { maxReloads: 3, waitForLoad: false };
 let state = { loggedIn: false, mode: "allow", domains: [] };
 let nextRuleId = 1;
 const verdicts = new Map();   // "http|host" or "ws|host" -> Promise<verdict>
 const tabs = new Map();
 const log = [];
-Object.assign(globalThis, { proto: { log, tabs, setState, verdicts } });
+Object.assign(globalThis, { proto: { config, log, tabs, setState, verdicts } });
 
 const ready = (async () => {
   state = (await chrome.storage.session.get("state")).state ?? state;
@@ -86,7 +88,10 @@ function settle(tabId, tab) {
   clearTimeout(tab.timer);
   tab.timer = setTimeout(() => {
     if (tabs.get(tabId) !== tab || tab.pending > 0 || tab.fresh.size === 0) return;
-    if (Date.now() < tab.deadline && tab.reloads < MAX_RELOADS) {
+    if (config.waitForLoad && tab.deadline === Infinity && Date.now() < tab.committed + MAX_LOAD_WAIT_MS) {
+      return settle(tabId, tab); // look again later
+    }
+    if (Date.now() < tab.deadline && tab.reloads < config.maxReloads) {
       tab.reloads++;
       tab.ownReload = true;
       tab.fresh.clear();
@@ -104,8 +109,9 @@ chrome.webNavigation.onCommitted.addListener((d) => {
   if (old?.ownReload) {
     old.ownReload = false;
     old.deadline = Infinity;
+    old.committed = Date.now();
   } else {
-    tabs.set(d.tabId, { url: d.url, reloads: 0, pending: 0, fresh: new Set(), allowed: new Set(),
+    tabs.set(d.tabId, { url: d.url, committed: Date.now(), reloads: 0, pending: 0, fresh: new Set(), allowed: new Set(),
       denied: new Set(), deadline: Infinity, needsReload: false });
   }
 });

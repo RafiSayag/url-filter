@@ -30,12 +30,40 @@ This is the worst case for reloads:
 Sites with many advertising and tracking domains keep asking for new ones, so they
 reload repeatedly. One run per site; numbers vary.
 
+## When to reload: two rules compared
+
+Both rules reload once per batch of new domains. "Quiet" reloads after 400 ms
+without new answers. "Load" also waits until the page has finished loading, for at
+most 10 seconds. Reloads per visit in separate runs, with the limit raised to 10:
+
+| Site | Visit | Quiet | Load |
+|---|---|---|---|
+| github.com | First | 3 | 3, 3 |
+| github.com | Second | 0 | 0, 0 |
+| stackoverflow.com | First | 1, 1, 2 | 1, 1, 1 |
+| stackoverflow.com | Second | 2, 2, 1 | 1, 2, 1 |
+| bbc.com | First | 3, 2, 2 | 2, 2, 10 |
+| bbc.com | Second | 3, 2, 5 | 1, 4, 4 |
+| ynet.co.il | First | 10, 7, 9 | 3, 0, 6 |
+| ynet.co.il | Second | 5, 2, 4 | 4, 2, 4 |
+
+- "Load" helps on the first visit to ynet.co.il. Elsewhere there is no clear
+  difference: the reloads come from real chains of domains.
+- It makes the last reload later on some sites: 4.7 s against 5.4 and 7.0 s on
+  github.com.
+- The sample is small and the sites change between visits. The ynet.co.il visit with
+  0 reloads checked only 25 domains instead of 74 to 90. Several ynet.co.il visits were
+  still reloading when the 45-second measurement ended, so their counts are minimums.
+- A page that redirects to another address, as bbc.com did to bbc.co.uk, starts a
+  new reload count. The product should count per tab and visit instead.
+
 ## Run the tests
 
 In WSL, in this folder: `python3 site.py`
 
 In Windows, with Windows Python: `python run_tests.py`, or `python run_tests.py real`
-to include the public sites. It uses a temporary Chrome profile.
+to include the public sites. It uses a temporary Chrome profile. The other
+arguments are described at the top of the script.
 
 ## Try it by hand
 
