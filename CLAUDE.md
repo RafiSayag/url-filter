@@ -24,16 +24,16 @@ extension -> local application (policy + domain -> verdict) on every access.
 - The local application is the only place that decides a verdict. Do not
   duplicate the matching logic in the extension.
 
-## Open decisions
+## Design decisions
 
-Do not assume an answer to these. Settle them with the user in the design
-step, then replace each entry here with the decision.
+`docs/decisions.md` records the design options, recommendations and decisions.
 
-- How the extension talks to the local application (native messaging or local HTTP)
-- Policy format and exact `*` semantics (does `*.example.com` match `example.com`?)
-- What happens with no login, a failed login, or the application not running
-- Target OS for the application
-- Build system, test frameworks and directory layout
+- Read it before design or implementation work, and follow the decided entries.
+- Do not assume an answer to an open entry; settle it with the owner.
+- When a decision is made, update its entry (status, date, reason) and the
+  summary table in the same commit as any change that follows from it.
+- Add an entry when a new design question comes up. Supersede old decisions
+  instead of deleting them.
 
 ## Working here
 
