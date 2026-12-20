@@ -40,8 +40,9 @@ Keep it and the code in agreement.
 
 - Read it before design or implementation work, and follow the decided entries.
 - Do not assume an answer to an open entry; settle it with the owner.
-- When a decision is made, update its entry (status, date, reason) and the
-  summary table in the same commit as any change that follows from it.
+- When a decision is made, update its entry (status, date, reason) and the key
+  decisions table in `docs/design.md`, in the same commit as any change that
+  follows from it.
 - Add an entry when a new design question comes up. Supersede old decisions
   instead of deleting them.
 - Keep `docs/limitations.md` current when a decision or change adds or removes a

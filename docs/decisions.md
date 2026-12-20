@@ -7,21 +7,7 @@ decision.
 - **Decided**: the choice, its date and the reason are recorded in the entry.
 - **Superseded**: replaced by a later entry, which it links to. Keep the old text.
 
-## Summary
-
-| # | Question | Status | Recommended / decided |
-|---|---|---|---|
-| [D1](#d1-extension-to-application-transport) | Extension to application transport | Decided | Native messaging only, replaceable transport |
-| [D2](#d2-where-the-application-runs) | Where the application runs | Decided | Windows, portable code |
-| [D3](#d3-how-the-extension-blocks-traffic) | How the extension blocks traffic | Decided | Block-all rule, ask on first use, reload |
-| [D4](#d4-content-loaded-from-other-domains) | Content loaded from other domains | Decided | Check every domain |
-| [D5](#d5-domain-and-subdomain-matching) | Domain and subdomain matching | Decided | Plain domain plus a regex for subdomains |
-| [D6](#d6-failure-behaviour) | Failure behaviour | Decided | Fail closed, with the actual cause shown |
-| [D7](#d7-policy-format) | Policy format | Decided | JSON with either an allow or a deny list, strictly validated |
-| [D8](#d8-build-and-test-tools) | Build and test tools | Decided | C++: CMake, GCC, MinGW-w64. Python: Flask, PyJWT, pytest. TypeScript: `tsc`, Node's test runner |
-| [D9](#d9-login-and-policy-api) | Login and policy API | Decided | Login returns a JWT, which then fetches the policy |
-| [D10](#d10-users-and-roles) | Users and roles | Decided | Each user has either a role or a custom policy |
-| [D11](#d11-reproducible-builds) | Reproducible builds | Decided | One multi-stage `Containerfile`, also run by GitHub Actions |
+The summary of all decisions is in [design.md](design.md#2-key-decisions).
 
 ## D1. Extension to application transport
 

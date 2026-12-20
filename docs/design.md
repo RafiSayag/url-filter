@@ -1,7 +1,6 @@
 # Design
 
-**Status:** Draft, for review. The reasons behind it are in
-[decisions.md](decisions.md), referred to as D1 to D11.
+**Status:** Draft, for review. D1 to D11 refer to the [key decisions](#2-key-decisions).
 
 ## 1. Overview
 
@@ -47,7 +46,25 @@ sequenceDiagram
     Note over E: adds allow rules, reloads the page once
 ```
 
-## 2. Policy
+## 2. Key decisions
+
+The options and the full reasoning are in [decisions.md](decisions.md).
+
+| # | Question | Decision | Main reason |
+|---|---|---|---|
+| [D1](decisions.md#d1-extension-to-application-transport) | Extension to application transport | Native messaging only, with a replaceable transport | Chrome starts the registered program itself, so no other program can pose as it |
+| [D2](decisions.md#d2-where-the-application-runs) | Where the application runs | Native Windows program, portable code | It is what end-users run; Linux builds come from the same code |
+| [D3](decisions.md#d3-how-the-extension-blocks-traffic) | How the extension blocks traffic | Block everything by rule, ask on first use, then reload | Chrome does not let an extension hold a request while it waits for an answer |
+| [D4](decisions.md#d4-content-loaded-from-other-domains) | Content loaded from other domains | Check every domain, not only the visited site | Otherwise domains that the policy blocks would still receive traffic |
+| [D5](decisions.md#d5-domain-and-subdomain-matching) | Domain and subdomain matching | A plain domain plus an optional regex for its subdomains | A faulty regex can only affect names under its own domain |
+| [D6](decisions.md#d6-failure-behaviour) | Failure behaviour | Fail closed, and show the actual cause | Closing the application must not bypass the filter |
+| [D7](decisions.md#d7-policy-format) | Policy format | JSON with either an allow or a deny list, strictly validated | Supports both styles without precedence rules; a typo cannot widen access |
+| [D8](decisions.md#d8-build-and-test-tools) | Build and test tools | CMake, GCC and MinGW-w64; Flask, PyJWT and pytest; `tsc` and Node's test runner | As few tools as each part needs |
+| [D9](decisions.md#d9-login-and-policy-api) | Login and policy API | Login returns a JWT, which then fetches the policy | The server keeps no sessions, and a refresh does not need the password |
+| [D10](decisions.md#d10-users-and-roles) | Users and roles | Each user has either a role or a custom policy | Policies are managed per group, with room for exceptions |
+| [D11](decisions.md#d11-reproducible-builds) | Reproducible builds | One multi-stage `Containerfile`, also run by GitHub Actions | Builds do not depend on locally installed tools |
+
+## 3. Policy
 
 Defined in D5 and D7. Exactly one of `allow` or `deny`.
 
@@ -68,7 +85,7 @@ Defined in D5 and D7. Exactly one of `allow` or `deny`.
 | `domain` | string | yes | Plain domain name |
 | `subdomains` | string | no | Regex for the whole subdomain part. Left out: the domain and all its subdomains |
 
-## 3. Application interface (native messaging)
+## 4. Application interface (native messaging)
 
 ### Framing
 
@@ -85,7 +102,7 @@ diagnostics go to stderr.
 | Field | Type | Meaning |
 |---|---|---|
 | `id` | non-negative integer | Chosen by the caller and returned in the response |
-| `policy` | object | See section 2 |
+| `policy` | object | See section 3 |
 | `domain` | string | Host name without scheme, port or path |
 
 All fields are required, and unknown fields are rejected.
@@ -165,7 +182,7 @@ so they give `INVALID_DOMAIN` and stay blocked in both modes.
 | Message handling | JSON request to JSON response | Matching |
 | Matching | Policy validation, `(policy, domain) -> verdict` | Nothing |
 
-## 4. Web server interface
+## 5. Web server interface
 
 JSON over HTTP at the fixed address `http://localhost:8080`. Errors have the form
 `{ "error": "CODE" }`.
@@ -199,7 +216,7 @@ Request headers: `Authorization: Bearer <JWT>`, and on a refresh
 There is no logout endpoint: the server keeps no sessions, so the extension just
 discards the token.
 
-## 5. Extension
+## 6. Extension
 
 ### Login states
 
@@ -303,7 +320,7 @@ variables are only a copy of this data.
 | `{ type: "logout" }` | New status |
 | `{ type: "refresh" }` | New status, with "updated", "up to date" or "couldn't refresh" |
 
-## 6. Installation
+## 7. Installation
 
 | Item | Windows | Linux |
 |---|---|---|
@@ -322,7 +339,7 @@ variables are only a copy of this data.
 
 The extension requires Chrome 120 or later.
 
-## 7. To review
+## 8. To review
 
 Choices made while writing this document that were not discussed before:
 
