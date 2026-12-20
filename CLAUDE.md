@@ -20,7 +20,8 @@ domain is used in a session. See D3 in `docs/decisions.md`.
 
 - Block by default: anything not explicitly permitted is `BLOCKED`.
 - Policies work at the domain level only, never on paths or query strings.
-- Policies support `*` in domain patterns.
+- A policy entry is a plain domain plus an optional regex for the subdomain part
+  (D5 in `docs/decisions.md`).
 - The web server keeps no sessions. It is a mock, so keep it minimal.
 - The local application is the only place that decides a verdict. Do not
   duplicate the matching logic in the extension.

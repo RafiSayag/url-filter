@@ -15,7 +15,7 @@ decision.
 | [D2](#d2-where-the-application-runs) | Where the application runs | Decided | Windows, portable code |
 | [D3](#d3-how-the-extension-blocks-traffic) | How the extension blocks traffic | Decided, prototype pending | Block-all rule, ask on first use, reload |
 | [D4](#d4-content-loaded-from-other-domains) | Content loaded from other domains | Decided | Check every domain |
-| [D5](#d5-meaning-of--in-patterns) | Meaning of `*` in patterns | Open | Subdomains only |
+| [D5](#d5-domain-and-subdomain-matching) | Domain and subdomain matching | Decided | Plain domain plus a regex for subdomains |
 | [D6](#d6-failure-behaviour) | Failure behaviour | Open | Block everything except login |
 | [D7](#d7-policy-format) | Policy format | Open | JSON allow list |
 | [D8](#d8-build-and-test-tools) | Build and test tools | Open | Depends on D1 and D2 |
@@ -143,22 +143,48 @@ the current page, so that a policy is easy to correct.
 **Decision (2026-12-20):** A, check every domain, using the cycle in
 [D3](#d3-how-the-extension-blocks-traffic).
 
-## D5. Meaning of `*` in patterns
+## D5. Domain and subdomain matching
 
-**Status:** Open
+**Status:** Decided
 
-| Option | `a.example.com` | `a.b.example.com` | `example.com` |
+Originally "what does `*` mean in a pattern?". The interviewer confirmed that
+domain-level filtering is fine and that a regex can be used for subdomains.
+
+| Option | For | Against |
+|---|---|---|
+| A. `*` patterns, such as `*.example.com` | Short and familiar | Products disagree on what it matches; limited |
+| B. One regex over the whole name | Most flexible | Easy to allow too much: `.*example.com` also matches `badexample.com` |
+| C. A plain domain plus a regex for the subdomain part | A bad regex affects only names under its own domain; can express exact, any or selected subdomains | Policy authors must know regex |
+
+**Recommendation:** C.
+
+**Decision (2026-12-20):** C. It replaces the `*` syntax. Each policy entry is a pair:
+
+```json
+{ "domain": "example.com", "subdomains": "www|api|cdn[0-9]+" }
+```
+
+The name must be `example.com` or end with `.example.com`. What comes before that
+is matched against the regex:
+
+| `subdomains` | `example.com` | `www.example.com` | `a.b.example.com` |
 |---|---|---|---|
-| A. Subdomains only | match | match | no match |
-| B. Subdomains and the domain itself | match | match | match |
-| C. One level only, like TLS certificates | match | no match | no match |
+| *(left out)* | match | match | match |
+| `""` | match | no match | no match |
+| `".+"` | no match | match | match |
+| `"www\|api"` | no match | match | no match |
+| `"(www)?"` | match | match | no match |
 
-**Recommendation:** A. The pattern permits only what it says; list
-`example.com` separately when it is wanted.
-
-**Also to settle:** whether `*` may appear anywhere else (`ads*.example.com`) or
-alone (`*`, allow everything). Proposed: only as a leading `*.`, and reject
-anything else as an invalid policy.
+- A domain is `ALLOWED` if any entry matches.
+- The regex must match the entire subdomain part (`std::regex_match`). For the
+  domain itself, that part is the empty string.
+- Without `subdomains`, the entry covers the domain and all its subdomains.
+- An invalid regex makes the whole policy invalid; entries are never skipped
+  silently. `*` alone is an invalid regex, and the error should suggest `.*`.
+- Upper and lower case are equivalent, and a trailing dot is ignored.
+- International names are compared in their encoded form (`xn--...`).
+- The engine is `std::regex` with its default ECMAScript syntax, so no extra
+  library is needed. Exclusions are possible: `(?!ads$).*`.
 
 ## D6. Failure behaviour
 
@@ -183,12 +209,18 @@ in", "application not running") instead of a plain "blocked".
 |---|---|---|
 | A. JSON allow list | Easy to produce in Python and extend through the version field; the extension only passes it on (D3) | Needs a JSON library in C++ |
 | B. Plain text, one pattern per line | Trivial to parse | No room for metadata or versioning |
-| C. JSON with allow and deny lists | Can express exceptions | Needs precedence rules; not required by the README |
+| C. JSON with allow and deny lists | Can express exceptions | Needs precedence rules; a D5 regex can already exclude subdomains |
 
 **Recommendation:** A. For example:
 
 ```json
-{ "version": 1, "allow": ["example.com", "*.example.org"] }
+{
+  "version": 1,
+  "allow": [
+    { "domain": "example.com" },
+    { "domain": "example.org", "subdomains": "www|api" }
+  ]
+}
 ```
 
 ## D8. Build and test tools

@@ -29,3 +29,11 @@ confirmed by testing.
 
 - An allowed site can look broken until the other domains it depends on, such as
   CDNs, are added to the policy.
+
+## Effects of the policy format (D5)
+
+- Allowing a shared hosting domain, such as `github.io`, without a `subdomains`
+  regex allows every site hosted under it.
+- A badly written regex can be very slow on certain names. This is accepted
+  because names are short (253 characters at most) and policies come from the
+  organization's own server.

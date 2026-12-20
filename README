@@ -44,7 +44,8 @@ communicate with application.
 ## Current assumptions
 
 * The policy is in the domain level, no need for consideration beyond it.
-* The policy should support including '*' to allow domain patterns.
+* A policy entry is a domain with an optional regex for its subdomains 
+(the interviewer confirmed domain level and regex for subdomains).
 * The web server doesn't maintain sessions, just returns a valid policy 
 for every permitted user authentication.
 * The web server isn't the focus of the task, and just needs to be good 
