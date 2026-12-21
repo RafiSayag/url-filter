@@ -124,7 +124,7 @@ covered by the unit tests only. The list, based on the D3 prototype:
 | Page that redirects during loading | The reload count continues |
 | Application not installed, or closed during use | New domains blocked with the cause; recovers when it is back |
 | User with an invalid policy | Everything blocked: "Your policy has an error", with the reason |
-| Refresh: unchanged, changed, server not running | As described in D9 |
+| Refresh: unchanged, changed, server not running | As described in D9; a page blocked before a refresh that allows it opens by itself |
 | Logout, and token expiry | Everything blocked again, in every open tab and window |
 | Domain approved in one tab | Opens in another tab without a new check |
 | Chrome stops and restarts the background code | Login, approvals and reload counts are kept |

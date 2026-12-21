@@ -290,6 +290,16 @@ def test_new_policy_applies_to_approved_domains(chrome, log_in, server, site):
     page.wait_for_title("Blocked by policy")
 
 
+def test_blocked_page_opens_after_a_refresh_allows_it(chrome, log_in, server, site):
+    popup = log_in(allow=domains("a.test"))
+    page = chrome.open(site.url("b.test"))
+    page.wait_for_title("Blocked by policy")
+    server.set_policy(allow=domains("a.test", "b.test"))
+    popup.click("refresh")
+    popup.expect("account", "Policy updated.")
+    page.wait_until("location.hostname === 'b.test' && document.title === 'page'", "the page to open by itself")
+
+
 # Faults
 
 def test_invalid_policy_blocks_pages(chrome, log_in, popup, server, site):

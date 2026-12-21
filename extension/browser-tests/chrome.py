@@ -158,4 +158,13 @@ class Chrome:
         except Exception:
             self.process.kill()
             self.process.wait()
-        shutil.rmtree(self.work, ignore_errors=True)
+        # On Windows, the browser's helper processes can hold files for a few seconds after it ends
+        deadline = time.monotonic() + 15
+        while True:
+            shutil.rmtree(self.work, ignore_errors=True)
+            if not self.work.exists():
+                break
+            if time.monotonic() > deadline:
+                print(f"Could not delete {self.work}", file=sys.stderr)
+                break
+            time.sleep(0.3)
