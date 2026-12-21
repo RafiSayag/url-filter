@@ -13,9 +13,10 @@ main {
 .funnel { fill: var(--surface); stroke: var(--surface); stroke-width: 6; stroke-linejoin: round; }
 h1 { margin: 16px 0 8px; font-size: 26px; font-weight: 600; line-height: 1.25; }
 p { margin: 8px 0 0; }
-#host { font-weight: 600; }
+h1 { overflow-wrap: anywhere; }
+#host { font-weight: 700; }
 #detail { color: var(--muted); }
-#host:empty, #detail:empty { display: none; }
+#detail:empty { display: none; }
 
 /* Most checks take a few milliseconds. Show nothing at first, so that the page does not flash. */
 body[data-look="checking"] main { animation: appear 0.15s 0.3s both; }

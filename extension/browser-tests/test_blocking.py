@@ -40,11 +40,11 @@ def open_allowed(chrome, url):
 def test_everything_is_blocked_before_login(chrome, popup, server, site):
     server.set_policy(allow=domains("a.test"))
     page = chrome.open(site.url("a.test"))
-    page.wait_for_title("Please log in")
+    page.wait_for_title("Blocked: log in first")
     assert page.eval("document.getElementById('host').textContent") == "a.test"
     popup.login("student", "wrong")
     popup.expect("login", "Login failed: wrong username or password.")
-    page.wait_for_title("Please log in")
+    page.wait_for_title("Blocked: log in first")
     assert site.server.seen == []
     popup.login("student", "student-demo")
     page.wait_for_title("page")  # continues by itself
@@ -56,7 +56,7 @@ def test_page_from_before_the_extension(chrome, server, installation, site):
     pages = [open_allowed(chrome, site.url(host)) for host in ("a.test", "b.test")]
     popup = Popup(chrome, chrome.load_extension(installation.target / "extension"))
     for page in pages:
-        page.wait_for_title("Please log in")
+        page.wait_for_title("Blocked: log in first")
     popup.login("student", "student-demo")
     pages[0].wait_for_title("page")
     pages[1].wait_for_title("Blocked by policy")
@@ -241,7 +241,7 @@ def test_logout_blocks_every_tab(chrome, log_in, site):
     for page in first, second:
         assert page.eval("fetch('/data').then(() => 'open', () => 'blocked')") == "blocked"
         page.eval("void location.reload()")
-        page.wait_for_title("Please log in")
+        page.wait_for_title("Blocked: log in first")
     assert len(site.server.seen) == count
 
 
@@ -254,7 +254,7 @@ def test_expiry_blocks(chrome, popup, server, site):
     page = open_allowed(chrome, site.url("a.test"))
     popup.expect("login", "Your login has expired. Please log in again.")
     page.go(site.url("a.test", "/page?again"))
-    page.wait_for_title("Please log in")
+    page.wait_for_title("Blocked: log in first")
 
 
 def test_back_after_logout_does_not_show_the_page(chrome, log_in, site):
@@ -265,7 +265,7 @@ def test_back_after_logout_does_not_show_the_page(chrome, log_in, site):
     popup.click("logout")
     popup.expect("login")
     page.eval("history.back()")
-    page.wait_for_title("Please log in")
+    page.wait_for_title("Blocked: log in first")
 
 
 def test_service_worker_does_not_get_around_the_filter(chrome, log_in, site):
@@ -277,7 +277,7 @@ def test_service_worker_does_not_get_around_the_filter(chrome, log_in, site):
     popup.click("logout")
     popup.expect("login")
     page.go(site.url("worker.test", "/else"))
-    page.wait_for_title("Please log in")
+    page.wait_for_title("Blocked: log in first")
 
 
 def test_new_policy_applies_to_approved_domains(chrome, log_in, server, site):
@@ -297,7 +297,7 @@ def test_invalid_policy_blocks_pages(chrome, log_in, popup, server, site):
     popup.login("student", "student-demo")
     wait_for(lambda: popup.text("problem").startswith("Policy error"), "the policy error")
     page = chrome.open(site.url("a.test"))
-    page.wait_for_title("Policy error")
+    page.wait_for_title("Blocked: policy error")
     assert "regex" in page.eval("document.getElementById('detail').textContent")
 
 
@@ -309,7 +309,7 @@ def test_application_not_available(chrome, log_in, installation, site):
     try:
         installation.kill()
         page = chrome.open(site.url("b.test"))
-        page.wait_for_title("Filtering application not running")
+        page.wait_for_title("Blocked: application not running")
         open_allowed(chrome, site.url("a.test"))  # approved before, in another tab
     finally:
         installation.register(registered)

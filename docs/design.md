@@ -373,15 +373,18 @@ restarts the background: pages that were open at a logout stay visible.
 2. The checking page asks the background to check that address.
 3. `ALLOWED`: the tab continues to the original address. Otherwise the page shows
    the cause. It checks again by itself after a login, a new policy, or when the
-   application is back:
+   application is back. The heading is "*domain* is blocked", and the cause comes under it.
+   The tab's title names the cause, so that blocked tabs can be told apart:
 
-| Cause | Text |
-|---|---|
-| `LOGGED_OUT`, `LOGGING_IN` | Please log in |
-| `BLOCKED` | Blocked by policy |
-| `POLICY_ERROR` | Policy error, with the reason |
-| Application not connected | Filtering application not running |
-| Any other error | Could not check this address, with the reason |
+| Cause | Under the heading | Tab title |
+|---|---|---|
+| `LOGGED_OUT`, `LOGGING_IN` | Log in to URL Filter first, and how | Blocked: log in first |
+| `BLOCKED` | Nothing: the heading is "*domain* is blocked by your policy" | Blocked by policy |
+| `POLICY_ERROR` | Your policy has an error, with the reason | Blocked: policy error |
+| Application not connected | The filtering application is not running | Blocked: application not running |
+| Any other error | Could not check this address, with the reason | Blocked: check failed |
+
+While it waits for the answer, the page shows "Checking *domain*...", but only after 0.3 s.
 
 ### Checking page content
 

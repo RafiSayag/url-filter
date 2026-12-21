@@ -228,14 +228,14 @@ bypass the filter.
 
 | Situation | Traffic | Message |
 |---|---|---|
-| Not logged in, or login expired | All blocked | Please log in |
+| Not logged in, or login expired | All blocked | Log in to URL Filter first |
 | Wrong username or password | All blocked | Login failed |
 | Web server unreachable at login | All blocked | Can't reach the login server. The login form stays open, to try again |
 | Web server unreachable after login | Filtered with the current policy | None, unless a refresh was requested (D9) |
-| Application missing or won't start | All blocked | Filtering application not running |
+| Application missing or won't start | All blocked | The filtering application is not running |
 | Application crashes mid-session | Approved domains work, new ones are blocked | Same, while the extension tries to restart it |
-| Invalid policy | All blocked | Policy error, with the reason |
-| Domain not in the policy | That domain is blocked | Blocked by policy |
+| Invalid policy | All blocked | Your policy has an error, with the reason |
+| Domain not in the policy | That domain is blocked | Blocked by your policy |
 
 - Only the last row is a `BLOCKED` verdict. The application's API reports errors
   separately from verdicts.

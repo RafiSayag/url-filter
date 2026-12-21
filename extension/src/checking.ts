@@ -3,23 +3,38 @@
 
 import type { Answer, Changed, Failure, Request } from "./messages.ts";
 
-const TITLES: Record<Extract<Answer, { cause: string }>["cause"], string> = {
-  NOT_LOGGED_IN: "Please log in",
-  POLICY_ERROR: "Policy error",
-  APPLICATION_NOT_RUNNING: "Filtering application not running",
-  CHECK_FAILED: "Could not check this address",
-};
+type Cause = Extract<Answer, { cause: string }>["cause"];
 
-const HINTS: Partial<Record<keyof typeof TITLES, string>> = {
-  NOT_LOGGED_IN: "Use the URL Filter button in the browser's toolbar.",
+/** The tab's title names the reason, so that several blocked tabs can be told apart. */
+const CAUSES: Record<Cause, { title: string; reason: string }> = {
+  NOT_LOGGED_IN: {
+    title: "Blocked: log in first",
+    reason: "Log in to URL Filter first. Use its button in the browser's toolbar, and this page then opens by itself.",
+  },
+  POLICY_ERROR: { title: "Blocked: policy error", reason: "Your policy has an error" },
+  APPLICATION_NOT_RUNNING: { title: "Blocked: application not running", reason: "The filtering application is not running." },
+  CHECK_FAILED: { title: "Blocked: check failed", reason: "Could not check this address" },
 };
 
 /** The look is a colour, defined in checking.css. */
-function show(look: "login" | "blocked" | "problem", title: string, detail = ""): void {
+type Look = "login" | "blocked" | "problem";
+
+function element(id: string): HTMLElement {
+  return document.getElementById(id)!;
+}
+
+/** The heading is "<lead><host><trail>", such as "www.example.com is blocked". */
+function show(look: Look, title: string, lead: string, trail: string, reason = ""): void {
   document.body.dataset["look"] = look;
   document.title = title;
-  document.getElementById("title")!.textContent = title;
-  document.getElementById("detail")!.textContent = detail;
+  element("lead").textContent = lead;
+  element("trail").textContent = trail;
+  element("detail").textContent = reason;
+}
+
+function showCause(cause: Cause, message?: string): void {
+  const { title, reason } = CAUSES[cause];
+  show(cause === "NOT_LOGGED_IN" ? "login" : "problem", title, "", " is blocked", message ? `${reason}: ${message}` : reason);
 }
 
 /** Only web addresses: any page can open this one with any text after the '?'. */
@@ -45,12 +60,11 @@ async function check(url: URL): Promise<void> {
     again = false;
     const answer: Answer | Failure = await chrome.runtime.sendMessage({ type: "check", url: url.href } satisfies Request);
     if ("failure" in answer) {
-      show("problem", TITLES.CHECK_FAILED, answer.failure);
+      showCause("CHECK_FAILED", answer.failure);
     } else if ("cause" in answer) {
-      const look = answer.cause === "NOT_LOGGED_IN" ? "login" : "problem";
-      show(look, TITLES[answer.cause], "message" in answer ? answer.message : HINTS[answer.cause]);
+      showCause(answer.cause, "message" in answer ? answer.message : undefined);
     } else if (answer.verdict === "BLOCKED") {
-      show("blocked", "Blocked by policy");
+      show("blocked", "Blocked by policy", "", " is blocked by your policy");
     } else {
       location.replace(url);
       return; // and ignore changes from now on
@@ -60,12 +74,12 @@ async function check(url: URL): Promise<void> {
 }
 
 if (target) {
-  document.getElementById("host")!.textContent = target.hostname;
+  element("host").textContent = target.hostname;
   // After a login or a new policy, the answer may be different
   chrome.runtime.onMessage.addListener((message: Changed) => {
     if (message.type === "changed" && message.what === "session") void check(target);
   });
   void check(target);
 } else {
-  show("problem", "Not a web address");
+  show("problem", "Not a web address", "This is not a web address", "");
 }

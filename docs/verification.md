@@ -111,10 +111,10 @@ covered by the unit tests only. The list, based on the D3 prototype:
 
 | Situation | Expected |
 |---|---|
-| Not logged in | Every page blocked: "Please log in" |
+| Not logged in | Every page blocked: "is blocked", log in first |
 | Login failed, or server not running | Still blocked, with the cause |
 | Allowed page | Opens; its content appears after the automatic reload |
-| Domain blocked by the policy | "Blocked by policy"; blocked content is listed in the popup |
+| Domain blocked by the policy | "is blocked by your policy"; blocked content is listed in the popup |
 | Approved domain with a blocked subdomain | The subdomain stays blocked |
 | Page on `www` whose API is on `api`, with a policy that allows only `www` | The page opens; its API calls fail without causing a reload; the popup lists the `api` domain |
 | The same page after `api` is added to the policy and the policy is refreshed | The API calls work after the automatic reload |
@@ -122,14 +122,14 @@ covered by the unit tests only. The list, based on the D3 prototype:
 | Page that always requests new domains | Stops after three reloads and offers "Reload" |
 | Page that redirects during loading | The reload count continues |
 | Application not installed, or closed during use | New domains blocked with the cause; recovers when it is back |
-| User with an invalid policy | Everything blocked: "Policy error", with the reason |
+| User with an invalid policy | Everything blocked: "Your policy has an error", with the reason |
 | Refresh: unchanged, changed, server not running | As described in D9 |
 | Logout, and token expiry | Everything blocked again, in every open tab and window |
 | Domain approved in one tab | Opens in another tab without a new check |
 | Chrome stops and restarts the background code | Login, approvals and reload counts are kept |
 | Address with a username, such as `http://approved.test@other.test/` | Judged by the real host |
 | Page that was opened before Chrome loaded the extension | Replaced by the checking page |
-| Back button, or a site's service worker, after logout | "Please log in" |
+| Back button, or a site's service worker, after logout | "is blocked", log in first |
 | Page that is the result of a form | Never reloaded automatically |
 | The web server's address, opened by the user or by a page | Filtered like any other |
 
@@ -140,8 +140,8 @@ installation through `chrome://extensions`:
 
 | Steps | Expected | Result |
 |---|---|---|
-| Log in, open an allowed site, close all Chrome windows, start Chrome again with that site as the first page | Logged out; the site is replaced by "Please log in" | Passed on 2026-12-20, version 0.2.0 |
-| Then press F5 on that page | "Please log in" | Passed on 2026-12-20, version 0.2.0 |
+| Log in, open an allowed site, close all Chrome windows, start Chrome again with that site as the first page | Logged out; the site is replaced by "is blocked", log in first | Passed on 2026-12-20, version 0.2.0 |
+| Then press F5 on that page | "is blocked", log in first | Passed on 2026-12-20, version 0.2.0 |
 | The same steps in Edge, which has its own settings for staying active after its windows are closed | The same | Passed on 2026-12-20, version 0.2.0 |
 
 ## 7. Not verified
