@@ -93,9 +93,12 @@ def main():
                         help="users file (default: the demo users)")
     parser.add_argument("--token-seconds", type=int, default=DEFAULT_TOKEN_SECONDS,
                         help="how long a login lasts (default: 8 hours)")
+    parser.add_argument("--port", type=int, default=PORT, help=f"port to listen on (default: {PORT})")
     args = parser.parse_args()
     if args.token_seconds <= 0:
         parser.error("--token-seconds must be positive")
+    if not 0 < args.port < 65536:
+        parser.error("--port must be between 1 and 65535")
 
     secret = os.environ.get("URL_FILTER_SECRET")
     if secret is None:
@@ -107,7 +110,7 @@ def main():
         store = UserStore(args.users)
     except UsersError as error:
         sys.exit(str(error))
-    create_app(store, secret, args.token_seconds).run(host=HOST, port=PORT)
+    create_app(store, secret, args.token_seconds).run(host=HOST, port=args.port)
 
 
 if __name__ == "__main__":

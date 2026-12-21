@@ -7,6 +7,8 @@ notes = []
 def pytest_addoption(parser):
     parser.addoption("--app", action="append", default=[], metavar="PATH",
                      help="application executable to test; can be given several times")
+    parser.addoption("--server-package", metavar="FOLDER",
+                     help="the demo server's folder from the container build, to test its start script")
 
 
 def pytest_generate_tests(metafunc):

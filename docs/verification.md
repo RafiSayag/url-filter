@@ -98,6 +98,7 @@ the application tests use the same files, so a difference between the two fails.
 | Storage | Passwords are stored only as hashes |
 | `add_user.py` | Role; own policy; faulty policy, unknown role, existing user, unusable username or password are refused |
 | Demo users | Their policies give the expected verdicts in the application |
+| Demo server archive | On Linux and Windows, in a folder with a space: the first start installs the packages, and a demo user can log in; the second start installs nothing |
 
 ## 6. Extension
 

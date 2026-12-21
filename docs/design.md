@@ -62,7 +62,7 @@ The options and the full reasoning are in [decisions.md](decisions.md).
 | [D8](decisions.md#d8-build-and-test-tools) | Build and test tools | CMake, GCC and MinGW-w64; Flask, PyJWT and pytest; `tsc` and Node's test runner | As few tools as each part needs |
 | [D9](decisions.md#d9-login-and-policy-api) | Login and policy API | Login returns a JWT, which then fetches the policy | The server keeps no sessions, and a refresh does not need the password |
 | [D10](decisions.md#d10-users-and-roles) | Users and roles | Each user has either a role or a custom policy | Policies are managed per group, with room for exceptions |
-| [D11](decisions.md#d11-reproducible-builds) | Reproducible builds | One multi-stage `Containerfile`, also run by GitHub Actions | Builds do not depend on locally installed tools |
+| [D11](decisions.md#d11-reproducible-builds) | Reproducible builds | One multi-stage `Containerfile`, also run by GitHub Actions; the demo server is a separate archive | Builds do not depend on locally installed tools |
 | [D12](decisions.md#d12-supported-browsers) | Supported browsers | Chrome and Edge | The most common ones, and both are tested automatically |
 
 ## 3. Policy

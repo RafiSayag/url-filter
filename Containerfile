@@ -47,7 +47,7 @@ RUN npm ci --no-fund --no-audit
 COPY extension/ .
 RUN npm run check && npm test && npm run build
 
-# One archive for each platform. Based on the test stage, so that a failing test stops the
+# One archive for each platform, and one of the demo server for both. Based on the test stage, so that a failing test stops the
 # build: builders skip stages that nothing uses.
 FROM app-test AS packages
 COPY install/ /install/
@@ -67,6 +67,14 @@ make('/dist/url-filter-linux', 'gztar', '/packages/linux', 'url-filter')"; \
     mv /packages/windows/url-filter /dist/windows; \
     mv /packages/linux/url-filter /dist/linux; \
     cp /test-report.xml /dist/
+RUN set -e; folder=/packages/server/url-filter-demo-server; \
+    mkdir -p $folder/server; \
+    cp /install/server/* $folder/; \
+    cp /licences/url-filter.txt $folder/licence.txt; \
+    cp server/web_server.py server/users.py server/add_user.py server/users.json server/requirements.txt $folder/server/; \
+    python3 -c "from shutil import make_archive; \
+make_archive('/dist/url-filter-demo-server', 'zip', '/packages/server', 'url-filter-demo-server')"; \
+    mv $folder /dist/demo-server
 
 # The archives, and their content as plain folders
 FROM scratch

@@ -5,7 +5,11 @@ Checks logins and hands out policies. The interface is in
 
 ## Run
 
-In the project folder (on Windows, use `python` and `.venv\Scripts\`):
+Users of a release start it with the scripts in `url-filter-demo-server.zip`, which the
+container build makes from this folder and `install/server/`. They create the environment below
+by themselves.
+
+From the project folder (on Windows, use `python` and `.venv\Scripts\`):
 
 ```
 python3 -m venv .venv
@@ -13,7 +17,7 @@ python3 -m venv .venv
 .venv/bin/python server/web_server.py
 ```
 
-It listens on `http://localhost:8080`. Options: `--users FILE`, `--token-seconds N`.
+It listens on `http://localhost:8080`. Options: `--users FILE`, `--token-seconds N`, `--port N`.
 
 Set the environment variable `URL_FILTER_SECRET` (at least 32 characters) to keep logins
 valid when the server restarts.

@@ -20,7 +20,8 @@ does not allow.
 3. Click the URL Filter button in the browser's toolbar and log in.
 
 No website opens in this browser profile until you log in. Logging in needs your
-organization's web server. For a demonstration, run the one in the project's "server" folder.
+organization's login server. For a demonstration, download url-filter-demo-server.zip from the
+same release page, and follow the README.txt inside. Start it before you log in.
 
 To update, log out, replace the files in this folder with the new ones, and press the reload
 button of URL Filter on the extensions page. If you move the folder, run the script again and

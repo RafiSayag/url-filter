@@ -63,6 +63,7 @@ jobs:
           python -m pytest -q tests server/tests
           --app build/${{ matrix.preset }}/${{ matrix.exe }}
           --app dist/${{ matrix.system }}/${{ matrix.exe }}
+          --server-package dist/demo-server
       - name: Test in Chrome
         run: python -m pytest -q extension/browser-tests --package dist
       - name: Repair Edge's sandbox  # GitHub's image lacks these permissions, so Edge would not start
@@ -97,8 +98,8 @@ jobs:
           Blocks all web traffic in Chrome or Edge until you log in, and then every domain that your policy does not allow.
 
           1. Download the archive for your system, extract it to a folder where it can stay, and follow the README.txt inside.
-          2. Logging in needs the demonstration web server, which is not in the archives. It is in the source code below, and [server/README.md](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/server/README.md) describes how to run it and lists the demo users.
+          2. Logging in needs a login server. For a demonstration, also download url-filter-demo-server.zip, which works on both systems, and follow the README.txt inside. It needs Python 3.10 or newer.
 
           Once the extension is loaded, its browser profile opens no website until you log in.
           END
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "URL Filter $version" --notes-file notes.md dist/url-filter-windows.zip dist/url-filter-linux.tar.gz
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "URL Filter $version" --notes-file notes.md dist/url-filter-windows.zip dist/url-filter-linux.tar.gz dist/url-filter-demo-server.zip

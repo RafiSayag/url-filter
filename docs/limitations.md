@@ -88,5 +88,6 @@ the D3 prototype say so.
   browsing.
 - Nothing limits the number of login attempts.
 - The web server must run on the user's own computer, because its address is fixed.
+- The demo server needs Python 3.10 or newer, and an internet connection on its first start.
 - The web server is a mock and uses plain HTTP on localhost. A real product needs
   HTTPS, because the password and the token travel to the server.

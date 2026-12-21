@@ -500,7 +500,7 @@ How to build the packages without relying on locally installed tools.
 | `app` | Ubuntu 24.04 | Builds the Linux, Windows and sanitizer executables |
 | `app-test` | The `app` stage plus Python | Tests the Linux executables, the schema and the web server |
 | `extension` | Official Node.js image | Compiles the extension and tests its logic |
-| `packages` | The `app-test` stage | Makes one archive for Windows and one for Linux |
+| `packages` | The `app-test` stage | Makes one archive for Windows, one for Linux, and one of the demo server for both |
 | Last stage | Empty image | Holds the archives, for copying to `dist/` |
 
 - The container runs the ordinary `cmake` and `npm` commands, which also work
@@ -523,6 +523,14 @@ The second step does not use containers, because GitHub's Windows machines canno
 ones. When the owner chooses to make a version, pushing a tag such as
 `v1.0.0` publishes the tested archives as a GitHub Release. The tag must match the version in the
 extension's manifest.
+
+**Demo server (2026-12-21):** the release also has `url-filter-demo-server.zip`, the same for
+both systems. Its start scripts create a Python environment in the folder the first time and then
+start the server, so that trying the project needs no clone and no `venv` commands. It is
+separate from the product archives, because those stand for what users install, while the server
+stands in for the organization's, with demo passwords that are public. The Python packages are
+downloaded on the first start instead of being included, because one of them contains compiled
+code that differs per system. Before this, the server had to be run from a copy of the project.
 
 **Not now:** storing the container image in GitHub's registry. Anyone can recreate
 it, and users need the archives. Reconsider if builds are slow.
